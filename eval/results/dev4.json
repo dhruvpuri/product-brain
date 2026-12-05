@@ -1,0 +1,170 @@
+{
+  "table": {
+    "as_of_r1": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 2670,
+      "mean_cost_usd": 0.007,
+      "mean_seconds": 39.5
+    },
+    "changed": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 13622,
+      "mean_cost_usd": 0.02,
+      "mean_seconds": 95.3
+    },
+    "docs_vs_app": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 7614,
+      "mean_cost_usd": 0.014,
+      "mean_seconds": 67.4
+    },
+    "multi_source": {
+      "correct": 0,
+      "total": 2,
+      "mean_output_tokens": 3994,
+      "mean_cost_usd": 0.008,
+      "mean_seconds": 42.4
+    },
+    "try_only": {
+      "correct": 2,
+      "total": 2,
+      "mean_output_tokens": 6482,
+      "mean_cost_usd": 0.009,
+      "mean_seconds": 64.2
+    },
+    "unknown": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 2456,
+      "mean_cost_usd": 0.007,
+      "mean_seconds": 25.0
+    }
+  },
+  "questions": [
+    {
+      "id": "Q04",
+      "kind": "multi_source",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [
+        "Advanced: Priority/Reviewed/Status exclusive, Kind not exclusive"
+      ],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 19,
+      "output_tokens": 5609,
+      "cost_usd": 0.01040336,
+      "seconds": 51.4,
+      "route": "python -m brain facts label set repository default labels > python -m brain facts label set --as-of v28.0.0 > python -m brain facts label set --as-of v28.4.0 > git -C sources/gitea grep -n \"\" v28.0.0 -- options/label/ |  > git -C sources/gitea show v28.0.0:options/label/Default ; gi > git -C sources/gitea grep -n \"label/\\|LabelTemplate\" v28.0.0 > git -C sources/gitea grep -l \"\" v28.0.0 -- options/label/ > git -C sources/gitea grep -l \"\" v28.4.0 -- options/label/ > git -C sources/gitea show v28.0.0:modules/repository/init.go > git -C sources/gitea show v28.0.0:options/label/Advanced.yam > git -C sources/gitea diff v28.0.0 v28.4.0 -- options/label/ > git -C sources/gitea show v28.0.0:modules/label/parser.go > python -m brain search Advanced label template --source live > python -m brain search label template Default Advanced --as- > python -m brain try --intent \"List label templates via API a > git -C sources/gitea show v28.4.0:options/label/Advanced.yam > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q06",
+      "kind": "multi_source",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": true,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 6,
+      "output_tokens": 2379,
+      "cost_usd": 0.00651172,
+      "seconds": 33.4,
+      "route": "python -m brain facts label color colour > python -m brain search label color hex --source code ; pytho > git -C sources/gitea show v28.0.0:modules/label/label.go | h > python -m brain search color hex label --source live ; pytho > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q14",
+      "kind": "as_of_r1",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 8,
+      "output_tokens": 2670,
+      "cost_usd": 0.0065761,
+      "seconds": 39.5,
+      "route": "python -m brain facts \"default label set\" --as-of v28.0.0 ;  > git -C sources/gitea show v28.0.0:options/label/Default ; gi > git -C sources/gitea show v28.0.0:modules/repository/init.go > python -m brain search \"default label set new repository\" -- > python -m brain try --intent \"Create a new repo with issue_l > python -m brain try --intent \"Create a new repo with issue_l > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q19",
+      "kind": "changed",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 27,
+      "output_tokens": 13622,
+      "cost_usd": 0.02040648,
+      "seconds": 95.3,
+      "route": "python -m brain facts archived label repository > python -m brain search archived label create delete --as-of  > python -m brain search archived label create delete --as-of  > git -C sources/gitea grep -n \"IsArchived\" v28.0.0 -- routers > git -C sources/gitea grep -n \"IsArchived\" v28.4.0 -- routers > git -C sources/gitea grep -n \"RepoAssignment\\|CanWriteIssues > git -C sources/gitea grep -n \"label\" v28.4.0 -- routers/api/ > git -C sources/gitea grep -n \"label\" v28.0.0 -- routers/api/ > git -C sources/gitea grep -n -i \"label\" v28.4.0 -- routers/w > git -C sources/gitea show v28.4.0:routers/api/v1/api.go | se > git -C sources/gitea show v28.0.0:routers/api/v1/api.go | se > git -C sources/gitea show v28.4.0:routers/web/web.go | sed - > git -C sources/gitea grep -n \"mustNotBeArchived)\" v28.0.0 -- > git -C sources/gitea show v28.4.0:routers/api/v1/api.go | se > git -C sources/gitea show v28.0.0:routers/api/v1/api.go | se > git -C sources/gitea grep -n \"RepoMustNotBeArchived\\|mustNot > git -C sources/gitea show v28.4.0:routers/web/web.go | sed - > git -C sources/gitea show v28.0.0:routers/web/web.go | sed - > git -C sources/gitea show v28.0.0:routers/web/web.go | sed - > python -m brain search archived repository label API 423 loc > python -m brain search archived repo 423 locked label delete > python -m brain try --intent \"Create a label, archive the re > git -C sources/gitea grep -n \"repo.NewLabel\\|repo.DeleteLabe > python -m brain search archived repository read-only labels  > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q25",
+      "kind": "docs_vs_app",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 23,
+      "output_tokens": 7614,
+      "cost_usd": 0.014016520000000001,
+      "seconds": 67.4,
+      "route": "python -m brain facts scoped label exclusive slash > python -m brain search scoped label slash exclusive > git -C sources/gitea grep -n -i \"exclusive\" v28.4.0 -- model > git -C sources/gitea show v28.4.0:models/issues/label.go | s > git -C sources/gitea grep -n -i \"exclusive\" v28.0.0 -- servi > git -C sources/gitea grep -n -i \"exclusive\" v28.4.0 -- model > git -C sources/gitea grep -n -A12 \"type CreateLabelForm\" v28 > git -C sources/gitea grep -n -A12 \"func NewLabel\" v28.4.0 -- > git -C sources/gitea grep -n \"CreateLabelForm\" v28.4.0 -- ro > git -C sources/gitea grep -n \"form.Exclusive\\|\\.Exclusive\\b\" > git -C sources/gitea grep -n -B3 -A25 \"func NewLabel\" v28.4. > git -C sources/gitea grep -n -A25 \"func NewLabel\" v28.0.0 -- > git -C sources/gitea grep -n \"Exclusive\\|CreateLabelForm\\|fu > git -C sources/gitea show v28.4.0:routers/web/shared/label/l > git -C sources/gitea show v28.4.0:routers/web/repo/issue_lab > git -C sources/gitea show v28.0.0:routers/web/repo/issue_lab > python -m brain search exclusive no slash refuse save live - > git -C sources/gitea grep -n -A8 \"type CreateLabelOption str > python -m brain try --intent \"Create exclusive labels with n > git -C sources/gitea grep -n -A10 \"type CreateLabelForm\" v28 > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q28",
+      "kind": "try_only",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 14,
+      "output_tokens": 9359,
+      "cost_usd": 0.010060620000000001,
+      "seconds": 88.1,
+      "route": "python -m brain facts label filter --as-of v28.4.0 ; python  > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > git -C sources/gitea grep -n \"^func \" v28.4.0 -- routers/api > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > python -m brain search labels filter issues --source live -- > python -m brain try --intent \"Compare issue list label filte > git -C sources/gitea diff v28.0.0 v28.4.0 -- routers/api/v1/ > git -C sources/gitea show v28.0.0:routers/api/v1/repo/issue. > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q30",
+      "kind": "try_only",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 12,
+      "output_tokens": 3606,
+      "cost_usd": 0.007820410000000002,
+      "seconds": 40.4,
+      "route": "python -m brain facts label name case capitalisation > python -m brain search case insensitive label name --source  > git -C sources/gitea show v28.0.0:models/issues/label.go | g > git -C sources/gitea show v28.0.0:tests/integration/api_issu > git -C sources/gitea show v28.0.0:routers/api/v1/repo/issue_ > git -C sources/gitea show v28.0.0:models/issues/label.go | g > git -C sources/gitea show v28.0.0:models/db/collation.go | s > python -m brain search case sensitive label name add issue - > python -m brain try --intent \"Create label 'a' in a fresh re > git -C sources/gitea show v28.4.0:models/issues/label.go | g > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q40",
+      "kind": "unknown",
+      "correct": true,
+      "status_given": "unknown",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "judge_failed": false,
+      "turns": 9,
+      "output_tokens": 2456,
+      "cost_usd": 0.006720630000000001,
+      "seconds": 25.0,
+      "route": "python -m brain facts label picker slow performance > python -m brain search label picker slow many labels > python -m brain search label picker performance slow dropdow > git -C sources/gitea grep -n -i \"labels\" v28.0.0 -- web_src/ > git -C sources/gitea grep -n -i \"RepoLabels\\|ListRepoLabels\\ > git -C sources/gitea grep -n -i \"GetLabelsByRepoID\\|GetLabel > git -C sources/gitea show v28.0.0:routers/web/repo/issue_pag > python -m brain answer <<'ANSWER' status: unknown feature: i"
+    }
+  ]
+}

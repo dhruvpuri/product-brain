@@ -1,0 +1,60 @@
+v28.0.0 running at http://127.0.0.1:3201
+{
+  "intent": "Create two labels with the same name on the labels page",
+  "ok": true,
+  "observations": {
+    "post_responses": [
+      "POST -> 200",
+      "POST -> 200"
+    ],
+    "name_occurrences_on_page": 2,
+    "count_line": [
+      "2 labels"
+    ],
+    "flash_or_error": [],
+    "api_same_name_count": 2
+  },
+  "error": null,
+  "repo": "labs-org/try-59b7d209",
+  "release": "v28.0.0",
+  "screenshot": "work\\screens\\a0cabc8b90.png"
+}
+{
+  "intent": "Filter the issue list page by two labels",
+  "ok": true,
+  "observations": {
+    "url": "/labs-org/try-4cb2b239/issues?state=all&labels=12,13",
+    "titles_shown_two_labels": [
+      "both-ab-issue"
+    ],
+    "titles_shown_label_a_only": [
+      "only-a-issue",
+      "both-ab-issue"
+    ],
+    "titles_shown_excluding_a": [
+      "only-b-issue"
+    ]
+  },
+  "error": null,
+  "repo": "labs-org/try-4cb2b239",
+  "release": "v28.0.0",
+  "screenshot": "work\\screens\\136c45c821.png"
+}
+{
+  "intent": "Labels page of an archived repository",
+  "ok": true,
+  "observations": {
+    "before_new_label_buttons": 1,
+    "before_edit_links": 1,
+    "archive_status": 200,
+    "after_new_label_buttons": 0,
+    "after_edit_links": 0,
+    "after_delete_links": 0,
+    "after_text": "labs-org\n/\ntry-6ea52594\nArchived\nWatching\n1\nStar\n0\nCode\nIssues\nPackages\nProjects\nWiki\nSettings\nLabels\nMilestones\n1 labels\nSort\nkeep\n 0 open issues/pull requests\nOrganization-level labels that can be used with all repositories under this organization (manage):\ndup\n 0 open issues/pull requests"
+  },
+  "error": null,
+  "repo": "labs-org/try-6ea52594",
+  "release": "v28.0.0",
+  "screenshot": "work\\screens\\af382deb15.png"
+}
+v28.0.0 stopped

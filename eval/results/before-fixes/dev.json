@@ -1,0 +1,142 @@
+{
+  "table": {
+    "as_of_r1": {
+      "correct": 1,
+      "total": 1,
+      "mean_tokens": 275083,
+      "mean_seconds": 79.7
+    },
+    "changed": {
+      "correct": 0,
+      "total": 1,
+      "mean_tokens": 450438,
+      "mean_seconds": 55.7
+    },
+    "docs_vs_app": {
+      "correct": 1,
+      "total": 1,
+      "mean_tokens": 218247,
+      "mean_seconds": 45.7
+    },
+    "multi_source": {
+      "correct": 1,
+      "total": 2,
+      "mean_tokens": 394558,
+      "mean_seconds": 68.6
+    },
+    "try_only": {
+      "correct": 2,
+      "total": 2,
+      "mean_tokens": 208054,
+      "mean_seconds": 39.0
+    },
+    "unknown": {
+      "correct": 0,
+      "total": 1,
+      "mean_tokens": 342413,
+      "mean_seconds": 122.9
+    }
+  },
+  "questions": [
+    {
+      "id": "Q04",
+      "kind": "multi_source",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [
+        "Advanced: Priority/Reviewed/Status exclusive, Kind not exclusive"
+      ],
+      "invalid": false,
+      "turns": 27,
+      "tokens": 491624,
+      "seconds": 92.2,
+      "route": "cd \".\" && python -m brain facts label  > cd \".\" && python -m brain search label > cd \".\" && for t in v28.0.0 v28.4.0; do > cd \".\" && git -C sources/gitea diff v2 > git -C sources/gitea ls-tree --name-only v28.0.0 options/lab > git -C sources/gitea show v28.0.0:options/label/Default > git -C sources/gitea show v28.4.0:options/label/Default > git -C sources/gitea ls-tree --name-only v28.4.0 options/lab > git -C sources/gitea ls-tree --name-only v28.0.0 options/lab > git -C sources/gitea show v28.4.0:options/label/Advanced.yam > git -C sources/gitea show v28.0.0:options/label/Advanced.yam > git -C sources/gitea ls-tree v28.4.0 options/label/ > git -C sources/gitea ls-tree v28.0.0 options/label/ > git -C sources/gitea show v28.4.0:options/label > git -C sources/gitea show v28.0.0:options/label > python -m brain search \"label set advanced\" --source live; p > python -m brain try --intent \"List the label set choices off > python -m brain try --intent \"List the label set choices off > git -C sources/gitea grep -n \"IssueLabels\" v28.4.0 -- templa > git -C sources/gitea grep -n \"IssueLabels\" v28.0.0 -- templa > git -C sources/gitea grep -n \"IssueLabels\\|LabelTemplateFile > git -C sources/gitea grep -n \"IssueLabels\\|LabelTemplateFile > git -C sources/gitea show v28.4.0:templates/repo/create.tmpl > git -C sources/gitea show v28.4.0:services/repository/create > python -m brain try --intent \"Open the create-repository for > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q06",
+      "kind": "multi_source",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 16,
+      "tokens": 297493,
+      "seconds": 45.0,
+      "route": "cd \".\" && python -m brain facts colour > cd \".\" && python -m brain search label > cd \".\" && git -C sources/gitea show v2 > cd \".\" && python -m brain search \"hex  > git -C \"./sources/gitea\" show v28.0.0: > git -C \"./sources/gitea\" show v28.4.0: > git -C sources/gitea show v28.0.0:modules/label/label.go > git -C sources/gitea show v28.4.0:modules/label/label.go > git -C sources/gitea show v28.0.0:models/issues/label.go > git -C sources/gitea show v28.4.0:models/issues/label.go > cd \".\" && python -m brain search \"colo > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain answer <<'AN > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q14",
+      "kind": "as_of_r1",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 15,
+      "tokens": 275083,
+      "seconds": 79.7,
+      "route": "cd \".\" && python -m brain facts \"defau > cd \".\" && python -m brain search \"defa > cd \".\" && git -C sources/gitea ls-tree > git -C \"./sources/gitea\" show v28.0.0: > cd \".\" && git -C sources/gitea show v2 > cd \".\" && git -C sources/gitea grep -n > git -C \"./sources/gitea\" grep -n \"Init > cd \".\" && python -m brain search \"appl > cd \".\" && python -m brain search \"defa > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q19",
+      "kind": "changed",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [
+        "v28.4.0: 423 for both"
+      ],
+      "invalid": false,
+      "turns": 18,
+      "tokens": 450438,
+      "seconds": 55.7,
+      "route": "cd \".\" && python -m brain facts archiv > cd \".\" && python -m brain search \"arch > cd \"./sources/gitea\" && for t in v28.0 > cd \"./sources/gitea\" && for t in v28.0 > cd \"./sources/gitea\" && git grep -n -i > git -C \"./sources/gitea\" grep -n -i \"a > git -C \"./sources/gitea\" grep -n -i \"a > git -C \"./sources/gitea\" grep -n -i \"a > git -C \"./sources/gitea\" show v28.0.0: > git -C \"./sources/gitea\" show v28.0.0: > cd \".\" && python -m brain search \"arch > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && codegraph query -p sources/g > cd \".\" && python -m brain search \"repo > cd \".\" && python -m brain answer <<'AN > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q25",
+      "kind": "docs_vs_app",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 17,
+      "tokens": 218247,
+      "seconds": 45.7,
+      "route": "cd \".\" && python -m brain facts scoped > cd \".\" && python -m brain search scope > cd \".\" && git -C sources/gitea show v2 > cd \".\" && python -m brain facts scoped > G=\"./sources/gitea\"; git -C \"$G\" show  > git -C \"./sources/gitea\" grep -n -i \"e > git -C \"./sources/gitea\" show v28.0.0: > cd \".\" && codegraph node -p sources/gi > cd \".\" && codegraph node -p sources/gi > cd \".\" && codegraph query -p sources/g > cd \".\" && python -m brain facts \"slash > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain search scope > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q28",
+      "kind": "try_only",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 14,
+      "tokens": 165772,
+      "seconds": 37.7,
+      "route": "cd \".\" && python -m brain facts label  > cd \".\" && git -C sources/gitea grep -n > git -C \"./sources/gitea\" grep -n \"labe > cd \".\" && python -m brain search \"labe > git -C sources/gitea grep -n \"labels\" v28.4.0 -- routers/api > python -m brain search \"api issues labels filter\" --as-of v2 > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > git -C sources/gitea show v28.4.0:models/issues/label.go | s > cd \".\" && python -m brain search \"labe > cd \".\" && python -m brain try --intent > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > cd \".\" && python -m brain answer <<'AN > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q30",
+      "kind": "try_only",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 15,
+      "tokens": 250337,
+      "seconds": 40.3,
+      "route": "cd \".\" && python -m brain facts label  > cd \".\" && python -m brain search \"GetL > cd \".\" && python -m brain search \"GetL > cd \".\" && git -C sources/gitea show v2 > cd \".\" && python -m brain search \"labe > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && git -C sources/gitea diff -- > cd \".\" && git -C sources/gitea diff -- > cd \".\" && git -C sources/gitea show v2 > cd \".\" && python -m brain facts label  > cd \".\" && git -C sources/gitea show v2 > cd \".\" && python -m brain answer <<'AN > cd \".\" && python -m brain answer <<'AN"
+    },
+    {
+      "id": "Q40",
+      "kind": "unknown",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 16,
+      "tokens": 342413,
+      "seconds": 122.9,
+      "route": "cd \".\" && python -m brain facts label  > cd \".\" && python -m brain search label > cd \".\" && python -m brain search label > cd \".\" && git -C sources/gitea grep -n > cd \"./sources/gitea\" && git grep -n -i > git -C \"./sources/gitea\" grep -n -i \"l > git -C \"sources/gitea\" grep -n \"GetLabelsByRepoID\" v28.0.0 - > codegraph query -p sources/gitea \"label picker\" > git -C sources/gitea show v28.0.0:models/issues/label.go > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain try --intent > cd \".\" && python -m brain answer <<'AN"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "intent": "Create two labels with the same name on the labels page",
+  "ok": true,
+  "observations": {
+    "post_responses": [
+      "POST -> 200",
+      "POST -> 200"
+    ],
+    "name_occurrences_on_page": 2,
+    "count_line": [
+      "2 labels"
+    ],
+    "flash_or_error": [],
+    "api_same_name_count": 2
+  },
+  "error": null,
+  "repo": "try-2081b30b/try-7345e771",
+  "release": "v28.4.0",
+  "screenshot": "work\\screens\\e035b7e192.png"
+}
+{
+  "intent": "Filter the issue list page by two labels",
+  "ok": true,
+  "observations": {
+    "url": "/try-f37d5745/try-af7f61f1/issues?state=all&labels=222,223",
+    "titles_shown_two_labels": [
+      "both-ab-issue"
+    ],
+    "titles_shown_label_a_only": [
+      "only-a-issue",
+      "both-ab-issue"
+    ],
+    "titles_shown_excluding_a": [
+      "only-b-issue"
+    ]
+  },
+  "error": null,
+  "repo": "try-f37d5745/try-af7f61f1",
+  "release": "v28.4.0",
+  "screenshot": "work\\screens\\17c1227060.png"
+}
+{
+  "intent": "Labels page of an archived repository",
+  "ok": true,
+  "observations": {
+    "before_new_label_buttons": 1,
+    "before_edit_links": 1,
+    "archive_status": 200,
+    "after_new_label_buttons": 0,
+    "after_edit_links": 0,
+    "after_delete_links": 0,
+    "after_text": "try-8f5ba056\n/\ntry-38027abd\nArchived\nWatching\n1\nStar\n0\nCode\nIssues\nPackages\nProjects\nWiki\nSettings\nLabels\nMilestones\n1 labels\nSort\nkeep\n 0 open issues/pull requests"
+  },
+  "error": null,
+  "repo": "try-8f5ba056/try-38027abd",
+  "release": "v28.4.0",
+  "screenshot": "work\\screens\\d08c096ce1.png"
+}

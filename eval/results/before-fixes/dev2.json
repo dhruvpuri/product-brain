@@ -1,0 +1,60 @@
+{
+  "table": {
+    "changed": {
+      "correct": 1,
+      "total": 1,
+      "mean_tokens": 776799,
+      "mean_seconds": 96.0
+    },
+    "multi_source": {
+      "correct": 1,
+      "total": 1,
+      "mean_tokens": 342807,
+      "mean_seconds": 49.2
+    },
+    "unknown": {
+      "correct": 0,
+      "total": 1,
+      "mean_tokens": 131070,
+      "mean_seconds": 22.3
+    }
+  },
+  "questions": [
+    {
+      "id": "Q04",
+      "kind": "multi_source",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 26,
+      "tokens": 342807,
+      "seconds": 49.2,
+      "route": "python -m brain facts label set repository template --as-of  > python -m brain search label set repository default labels - > git -C sources/gitea grep -n -l \"\" v28.0.0 -- options/label > git -C sources/gitea grep -n -l \"\" v28.4.0 -- options/label > git -C sources/gitea show v28.0.0:options/label/Default > git -C sources/gitea show v28.0.0:options/label/Advanced.yam > git -C sources/gitea show v28.4.0:options/label/Default > git -C sources/gitea show v28.4.0:options/label/Advanced.yam > python -m brain search label set template Advanced Default - > git -C sources/gitea grep -n \"LoadTemplateFile\\|ListTemplate > git -C sources/gitea show v28.4.0:modules/label/parser.go > git -C sources/gitea grep -n \"label.*Templates\\|GetLabelTemp > git -C sources/gitea grep -n \"LabelTemplateFiles\\|func GetLa > git -C sources/gitea grep -n \"LabelTemplateFiles\\|func GetLa > git -C sources/gitea show v28.4.0:modules/repository/init.go > git -C sources/gitea diff v28.0.0 v28.4.0 -- options/label m > python -m brain search label templates Advanced Default --so > git -C sources/gitea grep -n \"LabelTemplateFiles\\|label_temp > git -C sources/gitea show v28.4.0:templates/repo/create.tmpl > git -C sources/gitea grep -n -i \"label\" v28.0.0 -- templates > python -m brain try --intent \"List the label template names  > git -C sources/gitea grep -c \"\" v28.4.0 -- options/label/Adv > git -C sources/gitea grep -c \"\" v28.0.0 -- options/label/Adv > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q19",
+      "kind": "changed",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 42,
+      "tokens": 776799,
+      "seconds": 96.0,
+      "route": "python -m brain facts archived repository label --as-of v28. > python -m brain facts archived repository label --as-of v28. > python -m brain search archived label --as-of v28.4.0 > git -C sources/gitea grep -n -i \"archived\" v28.0.0 -- router > git -C sources/gitea grep -n -i \"archived\" v28.4.0 -- router > python -m brain search \"archived repository\" label --as-of v > git -C sources/gitea grep -n -i \"label\\|RepoMustNotBeArchive > git -C sources/gitea grep -n -i \"label\\|RepoMustNotBeArchive > git -C sources/gitea grep -n -i \"MustNotBeArchived\\|IsArchiv > git -C sources/gitea show v28.4.0:routers/api/v1/api.go > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue_ > git -C sources/gitea grep -n -i \"RepoMustNotBeArchived\" v28. > git -C sources/gitea grep -n -i \"archived\" v28.4.0 -- router > git -C sources/gitea grep -n -i \"archived\" v28.0.0 -- router > git -C sources/gitea grep -n -i \"label\" v28.4.0 -- routers/w > git -C sources/gitea show v28.4.0:routers/api/v1/api.go > git -C sources/gitea show v28.4.0:routers/web/web.go > git -C sources/gitea grep -n -B3 -A3 \"}, repoAssignment(), c > git -C sources/gitea grep -n -B4 -A2 \"m.Group(\\\"/labels\\\", f > git -C sources/gitea grep -n -B2 -A2 \"context.RepoMustNotBeA > git -C sources/gitea grep -n -A3 \"m.Group(\\\"/{username}/{rep > git -C sources/gitea grep -n -B3 -A1 \"}, repoAssignment(), c > git -C sources/gitea grep -n -B2 -A2 \"context.RepoMustNotBeA > git -C sources/gitea grep -n \"reponame}\\\"\" v28.4.0 -- router > git -C sources/gitea grep -n \"reponame}\\\"\" v28.0.0 -- router > git -C sources/gitea grep -n -B2 -A2 \"m.Group(\\\"/labels\\\", f > git -C sources/gitea grep -n \"labels\\\", func\\|/delete\\\"\\|/ne > git -C sources/gitea grep -n -i \"archiv\" v28.4.0 -- routers/ > git -C sources/gitea diff --stat v28.0.0 v28.4.0 -- routers/ > git -C sources/gitea grep -n \"mustNotBeArchived)$\\|mustNotBe > git -C sources/gitea grep -n \"m.Group(\\\"/{username}/{reponam > git -C sources/gitea grep -n \"repoAssignment(), checkTokenPu > python -m brain search archived label --source live > git -C sources/gitea grep -n -A12 \"func (r \\*Route) Group\" v > git -C sources/gitea grep -n \"edit issues, pulls, labels\" v2 > git -C sources/gitea grep -n -A14 \"func (r \\*Route) Group\\|f > python -m brain try --intent \"Check whether repo labels can  > python -m brain search archived repository read-only --sourc > python -m brain search archived label --source doc --as-of v > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q40",
+      "kind": "unknown",
+      "correct": false,
+      "status_given": "answered",
+      "missed": [],
+      "invalid": false,
+      "turns": 12,
+      "tokens": 131070,
+      "seconds": 22.3,
+      "route": "python -m brain facts label picker slow limit number of labe > python -m brain search label picker slow many labels > python -m brain search label picker dropdown performance --s > python -m brain search label dropdown many labels --source t > git -C sources/gitea grep -n \"GetLabelsByRepoID\\|ListOptions > git -C sources/gitea grep -n -i \"label\" v28.0.0 -- web_src/j > git -C sources/gitea grep -n -i \"issue-label\\|label-filter\\| > git -C sources/gitea show v28.0.0:routers/web/repo/issue_lab > git -C sources/gitea grep -n \"RepoLabels\\|GetLabelsByRepoID\\ > git -C sources/gitea grep -n \"issue_label\\|label\" v28.0.0 -- > python -m brain answer <<'ANSWER' status: answered feature: "
+    }
+  ]
+}

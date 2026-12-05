@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "per_verdict": {
+      "duplicate": {
+        "correct": 1,
+        "total": 4
+      },
+      "expected": {
+        "correct": 4,
+        "total": 5
+      },
+      "regression": {
+        "correct": 3,
+        "total": 5
+      }
+    },
+    "correct": 8,
+    "total": 14,
+    "mean_output_tokens": 6099,
+    "mean_cost_usd": 0.012,
+    "over_budget": 0
+  },
+  "reports": [
+    {
+      "number": 35400,
+      "expected": "expected",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 3053,
+      "cost_usd": 0.0074772,
+      "over_budget": false
+    },
+    {
+      "number": 37192,
+      "expected": "expected",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 2065,
+      "cost_usd": 0.0063910500000000005,
+      "over_budget": false
+    },
+    {
+      "number": 40624,
+      "expected": "expected",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 11097,
+      "cost_usd": 0.017845370000000003,
+      "over_budget": false
+    },
+    {
+      "number": 33509,
+      "expected": "expected",
+      "expected_duplicate_of": null,
+      "given": "duplicate",
+      "given_duplicate_of": 31119,
+      "correct": false,
+      "output_tokens": 2459,
+      "cost_usd": 0.00641649,
+      "over_budget": false
+    },
+    {
+      "number": 32904,
+      "expected": "expected",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 4525,
+      "cost_usd": 0.01068516,
+      "over_budget": false
+    },
+    {
+      "number": 34548,
+      "expected": "duplicate",
+      "expected_duplicate_of": 27472,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": false,
+      "output_tokens": 5408,
+      "cost_usd": 0.01039936,
+      "over_budget": false
+    },
+    {
+      "number": 35740,
+      "expected": "duplicate",
+      "expected_duplicate_of": 34705,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": false,
+      "output_tokens": 9354,
+      "cost_usd": 0.020922390000000006,
+      "over_budget": false
+    },
+    {
+      "number": 34011,
+      "expected": "regression",
+      "expected_duplicate_of": null,
+      "given": "regression",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 7291,
+      "cost_usd": 0.016494840000000004,
+      "over_budget": false
+    },
+    {
+      "number": 33444,
+      "expected": "regression",
+      "expected_duplicate_of": null,
+      "given": "regression",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 14368,
+      "cost_usd": 0.024524849999999997,
+      "over_budget": false
+    },
+    {
+      "number": 34300,
+      "expected": "regression",
+      "expected_duplicate_of": null,
+      "given": "regression",
+      "given_duplicate_of": null,
+      "correct": true,
+      "output_tokens": 7487,
+      "cost_usd": 0.014865060000000001,
+      "over_budget": false
+    },
+    {
+      "number": 34913,
+      "expected": "regression",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": false,
+      "output_tokens": 5436,
+      "cost_usd": 0.00982718,
+      "over_budget": false
+    },
+    {
+      "number": 30226,
+      "expected": "regression",
+      "expected_duplicate_of": null,
+      "given": "expected",
+      "given_duplicate_of": null,
+      "correct": false,
+      "output_tokens": 8675,
+      "cost_usd": 0.018087479999999996,
+      "over_budget": false
+    },
+    {
+      "number": 23545,
+      "expected": "duplicate",
+      "expected_duplicate_of": 12783,
+      "given": "duplicate",
+      "given_duplicate_of": 4190,
+      "correct": false,
+      "output_tokens": 1542,
+      "cost_usd": 0.0026313100000000004,
+      "over_budget": false
+    },
+    {
+      "number": 16846,
+      "expected": "duplicate",
+      "expected_duplicate_of": 8342,
+      "given": "duplicate",
+      "given_duplicate_of": 8342,
+      "correct": true,
+      "output_tokens": 2632,
+      "cost_usd": 0.00618025,
+      "over_budget": false
+    }
+  ]
+}

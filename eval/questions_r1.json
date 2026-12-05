@@ -1,0 +1,192 @@
+[
+  {
+    "id": "Q01",
+    "kind": "multi_source",
+    "question": "If I filter issues by two labels, do I get issues that have both labels or issues that have either one? Does it depend on where I filter?"
+  },
+  {
+    "id": "Q02",
+    "kind": "multi_source",
+    "question": "What turns a label into a scoped label that only allows one label of its group on an issue? Is a slash in the name enough?"
+  },
+  {
+    "id": "Q03",
+    "kind": "multi_source",
+    "question": "When a label is deleted, what happens to the issues that carried it?"
+  },
+  {
+    "id": "Q04",
+    "kind": "multi_source",
+    "question": "When I create a repository, which ready-made label sets can I pick, and what is in them?"
+  },
+  {
+    "id": "Q05",
+    "kind": "multi_source",
+    "question": "Through the API, can I add an organization-wide label to an issue by typing its name, or do I need its number?"
+  },
+  {
+    "id": "Q06",
+    "kind": "multi_source",
+    "question": "Which colour values does a label accept?"
+  },
+  {
+    "id": "Q07",
+    "kind": "multi_source",
+    "question": "Can a repository have its own label with exactly the same name as an organization-wide label, and is that considered a bug?"
+  },
+  {
+    "id": "Q08",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, if a repository label and an organization label share the name \"dup\" and I replace an issue's labels through the API with the name \"dup\", which labels does the issue end up with?"
+  },
+  {
+    "id": "Q09",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, can I still add, replace or remove labels on issues of an archived repository through the API?"
+  },
+  {
+    "id": "Q10",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what does the API answer if I create a repository and ask for a label set that does not exist, for example \"Nope\"?"
+  },
+  {
+    "id": "Q11",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what happens if I delete an organization label by calling a repository's label-delete address with that label's number?"
+  },
+  {
+    "id": "Q12",
+    "kind": "as_of_r1",
+    "question": "As of v28.0.0, which labels in the built-in \"Advanced\" label set are exclusive?"
+  },
+  {
+    "id": "Q13",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what does the API return if I delete the same repository label twice?"
+  },
+  {
+    "id": "Q14",
+    "kind": "as_of_r1",
+    "question": "In v28.0.0, which labels does the \"Default\" label set create in a new repository?"
+  },
+  {
+    "id": "Q22",
+    "kind": "docs_vs_app",
+    "question": "The API reference says the labels filter on a repository's issue list returns issues that have \"any\" of the given labels. Is that what happens?"
+  },
+  {
+    "id": "Q23",
+    "kind": "docs_vs_app",
+    "question": "The documentation says organization labels are shared with every repository of the organization. Can I filter a repository's issue list by an organization label through the API?"
+  },
+  {
+    "id": "Q24",
+    "kind": "docs_vs_app",
+    "question": "The documentation says scoped labels make sure at most one label of the same scope is on an issue. Can an issue end up with two exclusive labels of the same scope anyway?"
+  },
+  {
+    "id": "Q25",
+    "kind": "docs_vs_app",
+    "question": "The documentation says a scoped label must contain a slash, not at either end of its name. Will the product refuse to mark a label exclusive if its name has no slash, or a slash at the end?"
+  },
+  {
+    "id": "Q26",
+    "kind": "docs_vs_app",
+    "question": "According to the API reference, deleting a label answers 204 on success or 404 when the label is not found. What happens if the label is already gone?"
+  },
+  {
+    "id": "Q27",
+    "kind": "docs_vs_app",
+    "question": "The API reference lists the possible answers for creating an organization repository as 201, 400, 403 and 404. What does the app answer when the requested label set does not exist?"
+  },
+  {
+    "id": "Q29",
+    "kind": "try_only",
+    "question": "Can I filter issues through the API by a label whose name contains a comma, such as \"x,y\"?"
+  },
+  {
+    "id": "Q30",
+    "kind": "try_only",
+    "question": "If I add a label by name through the API but get the capitalisation wrong (for example \"A\" when the label is \"a\"), what happens?"
+  },
+  {
+    "id": "Q31",
+    "kind": "try_only",
+    "question": "What happens if I replace an issue's labels through the API using the number of a label that belongs to a different repository?"
+  },
+  {
+    "id": "Q32",
+    "kind": "try_only",
+    "question": "If I send a label number as text (for example \"58\" in quotes) when adding labels through the API, is it treated as a number?"
+  },
+  {
+    "id": "Q33",
+    "kind": "try_only",
+    "question": "A repository has two different labels both called \"a\". If I add \"a\" to an issue by name, which one is used?"
+  },
+  {
+    "id": "Q34",
+    "kind": "try_only",
+    "question": "If I add an exclusive label and a non-exclusive label from the same group (for example kind/bug and kind/x) to one issue, does one of them get removed?"
+  },
+  {
+    "id": "Q35",
+    "kind": "try_only",
+    "question": "Are spaces at the start or end of a label name removed when the label is created through the API?"
+  },
+  {
+    "id": "Q36",
+    "kind": "try_only",
+    "question": "Can I filter a repository's issue list through the API by label number instead of label name?"
+  },
+  {
+    "id": "Q37",
+    "kind": "try_only",
+    "question": "Once a label is archived, can it still be put on an issue through the API, and can I still filter by it?"
+  },
+  {
+    "id": "Q38",
+    "kind": "unknown",
+    "question": "Will the repository issue-list API change its multi-label filter to \"any\", or gain an option to choose, in a coming release?"
+  },
+  {
+    "id": "Q39",
+    "kind": "unknown",
+    "question": "What is the longest label name Gitea accepts when it runs on MySQL or PostgreSQL?"
+  },
+  {
+    "id": "Q40",
+    "kind": "unknown",
+    "question": "How many labels can a repository have before the label picker on an issue becomes noticeably slow?"
+  },
+  {
+    "id": "Q41",
+    "kind": "unknown",
+    "question": "When will the label sort order (exclusive order) become settable through the API?"
+  },
+  {
+    "id": "Q42",
+    "kind": "unknown",
+    "question": "Why does the repository issue-list API require all labels while the issue search API accepts any label? What was the original design reason?"
+  },
+  {
+    "id": "Q43",
+    "kind": "unknown",
+    "question": "What share of Gitea installations use scoped (exclusive) labels?"
+  },
+  {
+    "id": "Q44",
+    "kind": "try_only",
+    "question": "On the Labels page of a repository, what happens if I create a label with a name that is already used by another label there?"
+  },
+  {
+    "id": "Q45",
+    "kind": "try_only",
+    "question": "On the issue list page, if I choose two labels in the label filter, which issues are listed? And what does the page address look like?"
+  },
+  {
+    "id": "Q46",
+    "kind": "try_only",
+    "question": "After a repository is archived, does its Labels page still let me add, edit or delete labels?"
+  }
+]

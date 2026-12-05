@@ -1,0 +1,8 @@
+# Downloaded and generated material; setup/gitea.py recreates sources/.
+sources/
+.venv/
+__pycache__/
+*.pyc
+work/
+# The working notebook; finished snapshots are saved separately.
+/brain.db

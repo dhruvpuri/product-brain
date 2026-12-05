@@ -1,0 +1,1932 @@
+{
+ "R1": {
+  "setup_repo": {
+   "call": "POST /orgs/chkorg/repos",
+   "body": {
+    "name": "ev2b"
+   },
+   "status": 201,
+   "result": {
+    "id": 8,
+    "owner": {
+     "id": 2,
+     "login": "chkorg",
+     "type": "Organization",
+     "login_name": "",
+     "source_id": 0,
+     "full_name": "",
+     "email": "",
+     "avatar_url": "http://127.0.0.1:3101/avatars/984dabeb5f76df06e49b84ea3a715b770f23e6cea4bf2a8c1f5741dfc669059a",
+     "html_url": "http://127.0.0.1:3101/chkorg",
+     "language": "",
+     "is_admin": false,
+     "last_login": "0001-01-01T00:00:00Z",
+     "created": "2026-12-04T12:52:56+05:30",
+     "restricted": false,
+     "active": false,
+     "prohibit_login": false,
+     "location": "",
+     "website": "",
+     "description": "",
+     "visibility": "public",
+     "followers_count": 0,
+     "following_count": 0,
+     "starred_repos_count": 0,
+     "username": "chkorg"
+    },
+    "name": "ev2b",
+    "full_name": "chkorg/ev2b",
+    "description": "",
+    "empty": true
+   }
+  },
+  "setup_label_a": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "a",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 57,
+    "name": "a",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_b": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "b",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 58,
+    "name": "b",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_c": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "c",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 59,
+    "name": "c",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/bug": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/bug",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 60,
+    "name": "kind/bug",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/feature": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/feature",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 61,
+    "name": "kind/feature",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/x": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/x",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 62,
+    "name": "kind/x",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_x,y": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "x,y",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 63,
+    "name": "x,y",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/sub/a": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/sub/a",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 64,
+    "name": "scope/sub/a",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/sub/b": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/sub/b",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 65,
+    "name": "scope/sub/b",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/c": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/c",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 66,
+    "name": "scope/c",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_issue_p": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "p"
+   },
+   "status": 201,
+   "result": {
+    "number": 1,
+    "title": "p",
+    "labels": []
+   }
+  },
+  "setup_issue_p_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/1/labels",
+   "body": {
+    "labels": [
+     "a",
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P1_put_form_encoded": {
+   "call": "PUT /repos/chkorg/ev2b/issues/1/labels",
+   "body": "labels=57",
+   "status": 422,
+   "result": {
+    "message": "[Labels]: unsupported type: interface",
+    "url": "http://127.0.0.1:3101/api/swagger"
+   }
+  },
+  "P1b_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/1/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_q": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "q"
+   },
+   "status": 201,
+   "result": {
+    "number": 2,
+    "title": "q",
+    "labels": []
+   }
+  },
+  "setup_issue_q_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/2/labels",
+   "body": {
+    "labels": [
+     "a",
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P2_put_empty_list": {
+   "call": "PUT /repos/chkorg/ev2b/issues/2/labels",
+   "body": {
+    "labels": []
+   },
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_r": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "r"
+   },
+   "status": 201,
+   "result": {
+    "number": 3,
+    "title": "r",
+    "labels": []
+   }
+  },
+  "setup_issue_r_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/3/labels",
+   "body": {
+    "labels": [
+     "a"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P3_delete_label_not_on_issue": {
+   "call": "DELETE /repos/chkorg/ev2b/issues/3/labels/58",
+   "body": null,
+   "status": 204,
+   "result": null
+  },
+  "P4_delete_missing_label_id": {
+   "call": "DELETE /repos/chkorg/ev2b/issues/3/labels/999999",
+   "body": null,
+   "status": 404,
+   "result": {
+    "message": "label does not exist [label_id: 999999, org_id: 2]",
+    "url": "http://127.0.0.1:3101/api/swagger"
+   }
+  },
+  "P5_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/3/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "K1_create_issue_with_two_exclusive": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "k1",
+    "labels": [
+     60,
+     61
+    ]
+   },
+   "status": 201,
+   "result": {
+    "number": 4,
+    "title": "k1",
+    "labels": [
+     "kind/bug",
+     "kind/feature"
+    ]
+   }
+  },
+  "K2_create_issue_with_org_label_id": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "k2",
+    "labels": [
+     4
+    ]
+   },
+   "status": 201,
+   "result": {
+    "number": 5,
+    "title": "k2",
+    "labels": [
+     "orgonly"
+    ]
+   }
+  },
+  "setup_issue_s": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "s"
+   },
+   "status": 201,
+   "result": {
+    "number": 6,
+    "title": "s",
+    "labels": []
+   }
+  },
+  "setup_issue_s_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/6/labels",
+   "body": {
+    "labels": [
+     "a"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 57,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_t": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "t"
+   },
+   "status": 201,
+   "result": {
+    "number": 7,
+    "title": "t",
+    "labels": []
+   }
+  },
+  "setup_issue_t_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/7/labels",
+   "body": {
+    "labels": [
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 58,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "L1_filter_with_space": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=a,%20b",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "L1b_filter_without_space": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=a,b",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "setup_issue_u": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "u"
+   },
+   "status": 201,
+   "result": {
+    "number": 8,
+    "title": "u",
+    "labels": []
+   }
+  },
+  "setup_issue_u_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/8/labels",
+   "body": {
+    "labels": [
+     "x,y"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 63,
+     "name": "x,y",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "L2_filter_comma_name": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=x,y",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 8,
+     "title": "u",
+     "labels": [
+      "x,y"
+     ]
+    },
+    {
+     "number": 7,
+     "title": "t",
+     "labels": [
+      "b"
+     ]
+    },
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 5,
+     "title": "k2",
+     "labels": [
+      "orgonly"
+     ]
+    },
+    {
+     "number": 4,
+     "title": "k1",
+     "labels": [
+      "kind/bug",
+      "kind/feature"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 2,
+     "title": "q",
+     "labels": []
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "L3_filter_by_id": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=57",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 8,
+     "title": "u",
+     "labels": [
+      "x,y"
+     ]
+    },
+    {
+     "number": 7,
+     "title": "t",
+     "labels": [
+      "b"
+     ]
+    },
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 5,
+     "title": "k2",
+     "labels": [
+      "orgonly"
+     ]
+    },
+    {
+     "number": 4,
+     "title": "k1",
+     "labels": [
+      "kind/bug",
+      "kind/feature"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 2,
+     "title": "q",
+     "labels": []
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "C1_org_label_create": {
+   "call": "POST /orgs/chkorg/labels",
+   "body": {
+    "name": "evdel",
+    "color": "#abcdef"
+   },
+   "status": 201,
+   "result": {
+    "id": 67,
+    "name": "evdel",
+    "color": "abcdef",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_issue_v": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "v"
+   },
+   "status": 201,
+   "result": {
+    "number": 9,
+    "title": "v",
+    "labels": []
+   }
+  },
+  "setup_issue_v_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/9/labels",
+   "body": {
+    "labels": [
+     "evdel"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 67,
+     "name": "evdel",
+     "color": "abcdef",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "C2_get_org_label_via_repo_path": {
+   "call": "GET /repos/chkorg/ev2b/labels/67",
+   "body": null,
+   "status": 404,
+   "result": {
+    "message": "label does not exist [label_id: 67, repo_id: 8]",
+    "url": "http://127.0.0.1:3101/api/swagger"
+   }
+  },
+  "C3_delete_org_label": {
+   "call": "DELETE /orgs/chkorg/labels/67",
+   "body": null,
+   "status": 204,
+   "result": null
+  },
+  "C4_issue_labels_after_org_delete": {
+   "call": "GET /repos/chkorg/ev2b/issues/9/labels",
+   "body": null,
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_w": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "w"
+   },
+   "status": 201,
+   "result": {
+    "number": 10,
+    "title": "w",
+    "labels": []
+   }
+  },
+  "N1_add_id_as_string": {
+   "call": "POST /repos/chkorg/ev2b/issues/10/labels",
+   "body": {
+    "labels": [
+     "58"
+    ]
+   },
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_w2": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "w2"
+   },
+   "status": 201,
+   "result": {
+    "number": 11,
+    "title": "w2",
+    "labels": []
+   }
+  },
+  "N2_add_mixed_id_and_name": {
+   "call": "POST /repos/chkorg/ev2b/issues/11/labels",
+   "body": {
+    "labels": [
+     57,
+     "c"
+    ]
+   },
+   "status": 400,
+   "result": {
+    "message": "labels should be an array of strings or integers",
+    "url": "http://127.0.0.1:3101/api/swagger"
+   }
+  },
+  "setup_issue_x": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "x"
+   },
+   "status": 201,
+   "result": {
+    "number": 12,
+    "title": "x",
+    "labels": []
+   }
+  },
+  "setup_issue_x_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/12/labels",
+   "body": {
+    "labels": [
+     "kind/bug",
+     "kind/x"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 60,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 62,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "X7_after_add_excl_and_nonexcl_same_scope": {
+   "call": "GET /repos/chkorg/ev2b/issues/12/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 60,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 62,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "X8_make_kind_x_exclusive": {
+   "call": "PATCH /repos/chkorg/ev2b/labels/62",
+   "body": {
+    "exclusive": true
+   },
+   "status": 200,
+   "result": {
+    "id": 62,
+    "name": "kind/x",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "X8b_issue_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/12/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 60,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 62,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_nested": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "nested"
+   },
+   "status": 201,
+   "result": {
+    "number": 13,
+    "title": "nested",
+    "labels": []
+   }
+  },
+  "X9_add_nested_scopes": {
+   "call": "POST /repos/chkorg/ev2b/issues/13/labels",
+   "body": {
+    "labels": [
+     "scope/sub/a",
+     "scope/sub/b",
+     "scope/c"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 66,
+     "name": "scope/c",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 65,
+     "name": "scope/sub/b",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "E4_exclusive_on_no_slash": {
+   "call": "PATCH /repos/chkorg/ev2b/labels/59",
+   "body": {
+    "exclusive": true
+   },
+   "status": 200,
+   "result": {
+    "id": 59,
+    "name": "c",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  }
+ },
+ "R2": {
+  "setup_repo": {
+   "call": "POST /orgs/chkorg/repos",
+   "body": {
+    "name": "ev2b"
+   },
+   "status": 201,
+   "result": {
+    "id": 8,
+    "owner": {
+     "id": 2,
+     "login": "chkorg",
+     "type": "Organization",
+     "login_name": "",
+     "source_id": 0,
+     "full_name": "",
+     "email": "",
+     "avatar_url": "http://127.0.0.1:3102/avatars/984dabeb5f76df06e49b84ea3a715b770f23e6cea4bf2a8c1f5741dfc669059a",
+     "html_url": "http://127.0.0.1:3102/chkorg",
+     "language": "",
+     "is_admin": false,
+     "last_login": "0001-01-01T00:00:00Z",
+     "created": "2026-12-04T12:52:56+05:30",
+     "restricted": false,
+     "active": false,
+     "prohibit_login": false,
+     "location": "",
+     "website": "",
+     "description": "",
+     "visibility": "public",
+     "followers_count": 0,
+     "following_count": 0,
+     "starred_repos_count": 0,
+     "username": "chkorg"
+    },
+    "name": "ev2b",
+    "full_name": "chkorg/ev2b",
+    "description": "",
+    "empty": true
+   }
+  },
+  "setup_label_a": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "a",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 53,
+    "name": "a",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_b": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "b",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 54,
+    "name": "b",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_c": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "c",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 55,
+    "name": "c",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/bug": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/bug",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 56,
+    "name": "kind/bug",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/feature": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/feature",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 57,
+    "name": "kind/feature",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_kind/x": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "kind/x",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 58,
+    "name": "kind/x",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_x,y": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "x,y",
+    "color": "#123456",
+    "exclusive": false
+   },
+   "status": 201,
+   "result": {
+    "id": 59,
+    "name": "x,y",
+    "color": "123456",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/sub/a": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/sub/a",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 60,
+    "name": "scope/sub/a",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/sub/b": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/sub/b",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 61,
+    "name": "scope/sub/b",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_label_scope/c": {
+   "call": "POST /repos/chkorg/ev2b/labels",
+   "body": {
+    "name": "scope/c",
+    "color": "#123456",
+    "exclusive": true
+   },
+   "status": 201,
+   "result": {
+    "id": 62,
+    "name": "scope/c",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_issue_p": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "p"
+   },
+   "status": 201,
+   "result": {
+    "number": 1,
+    "title": "p",
+    "labels": []
+   }
+  },
+  "setup_issue_p_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/1/labels",
+   "body": {
+    "labels": [
+     "a",
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 54,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P1_put_form_encoded": {
+   "call": "PUT /repos/chkorg/ev2b/issues/1/labels",
+   "body": "labels=53",
+   "status": 422,
+   "result": {
+    "message": "[Labels]: unsupported type: interface",
+    "url": "http://127.0.0.1:3102/api/swagger"
+   }
+  },
+  "P1b_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/1/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 54,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_q": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "q"
+   },
+   "status": 201,
+   "result": {
+    "number": 2,
+    "title": "q",
+    "labels": []
+   }
+  },
+  "setup_issue_q_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/2/labels",
+   "body": {
+    "labels": [
+     "a",
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 54,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P2_put_empty_list": {
+   "call": "PUT /repos/chkorg/ev2b/issues/2/labels",
+   "body": {
+    "labels": []
+   },
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_r": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "r"
+   },
+   "status": 201,
+   "result": {
+    "number": 3,
+    "title": "r",
+    "labels": []
+   }
+  },
+  "setup_issue_r_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/3/labels",
+   "body": {
+    "labels": [
+     "a"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "P3_delete_label_not_on_issue": {
+   "call": "DELETE /repos/chkorg/ev2b/issues/3/labels/54",
+   "body": null,
+   "status": 204,
+   "result": null
+  },
+  "P4_delete_missing_label_id": {
+   "call": "DELETE /repos/chkorg/ev2b/issues/3/labels/999999",
+   "body": null,
+   "status": 404,
+   "result": {
+    "message": "label does not exist [label_id: 999999, org_id: 2]",
+    "url": "http://127.0.0.1:3102/api/swagger"
+   }
+  },
+  "P5_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/3/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "K1_create_issue_with_two_exclusive": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "k1",
+    "labels": [
+     56,
+     57
+    ]
+   },
+   "status": 201,
+   "result": {
+    "number": 4,
+    "title": "k1",
+    "labels": [
+     "kind/bug",
+     "kind/feature"
+    ]
+   }
+  },
+  "K2_create_issue_with_org_label_id": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "k2",
+    "labels": [
+     4
+    ]
+   },
+   "status": 201,
+   "result": {
+    "number": 5,
+    "title": "k2",
+    "labels": [
+     "orgonly"
+    ]
+   }
+  },
+  "setup_issue_s": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "s"
+   },
+   "status": 201,
+   "result": {
+    "number": 6,
+    "title": "s",
+    "labels": []
+   }
+  },
+  "setup_issue_s_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/6/labels",
+   "body": {
+    "labels": [
+     "a"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 53,
+     "name": "a",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_t": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "t"
+   },
+   "status": 201,
+   "result": {
+    "number": 7,
+    "title": "t",
+    "labels": []
+   }
+  },
+  "setup_issue_t_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/7/labels",
+   "body": {
+    "labels": [
+     "b"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 54,
+     "name": "b",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "L1_filter_with_space": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=a,%20b",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "L1b_filter_without_space": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=a,b",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "setup_issue_u": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "u"
+   },
+   "status": 201,
+   "result": {
+    "number": 8,
+    "title": "u",
+    "labels": []
+   }
+  },
+  "setup_issue_u_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/8/labels",
+   "body": {
+    "labels": [
+     "x,y"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 59,
+     "name": "x,y",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "L2_filter_comma_name": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=x,y",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 8,
+     "title": "u",
+     "labels": [
+      "x,y"
+     ]
+    },
+    {
+     "number": 7,
+     "title": "t",
+     "labels": [
+      "b"
+     ]
+    },
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 5,
+     "title": "k2",
+     "labels": [
+      "orgonly"
+     ]
+    },
+    {
+     "number": 4,
+     "title": "k1",
+     "labels": [
+      "kind/bug",
+      "kind/feature"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 2,
+     "title": "q",
+     "labels": []
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "L3_filter_by_id": {
+   "call": "GET /repos/chkorg/ev2b/issues?state=all&type=issues&limit=50&labels=53",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "number": 8,
+     "title": "u",
+     "labels": [
+      "x,y"
+     ]
+    },
+    {
+     "number": 7,
+     "title": "t",
+     "labels": [
+      "b"
+     ]
+    },
+    {
+     "number": 6,
+     "title": "s",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 5,
+     "title": "k2",
+     "labels": [
+      "orgonly"
+     ]
+    },
+    {
+     "number": 4,
+     "title": "k1",
+     "labels": [
+      "kind/bug",
+      "kind/feature"
+     ]
+    },
+    {
+     "number": 3,
+     "title": "r",
+     "labels": [
+      "a"
+     ]
+    },
+    {
+     "number": 2,
+     "title": "q",
+     "labels": []
+    },
+    {
+     "number": 1,
+     "title": "p",
+     "labels": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  "C1_org_label_create": {
+   "call": "POST /orgs/chkorg/labels",
+   "body": {
+    "name": "evdel",
+    "color": "#abcdef"
+   },
+   "status": 201,
+   "result": {
+    "id": 63,
+    "name": "evdel",
+    "color": "abcdef",
+    "exclusive": false,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "setup_issue_v": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "v"
+   },
+   "status": 201,
+   "result": {
+    "number": 9,
+    "title": "v",
+    "labels": []
+   }
+  },
+  "setup_issue_v_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/9/labels",
+   "body": {
+    "labels": [
+     "evdel"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 63,
+     "name": "evdel",
+     "color": "abcdef",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "C2_get_org_label_via_repo_path": {
+   "call": "GET /repos/chkorg/ev2b/labels/63",
+   "body": null,
+   "status": 404,
+   "result": {
+    "message": "label does not exist [label_id: 63, repo_id: 8]",
+    "url": "http://127.0.0.1:3102/api/swagger"
+   }
+  },
+  "C3_delete_org_label": {
+   "call": "DELETE /orgs/chkorg/labels/63",
+   "body": null,
+   "status": 204,
+   "result": null
+  },
+  "C4_issue_labels_after_org_delete": {
+   "call": "GET /repos/chkorg/ev2b/issues/9/labels",
+   "body": null,
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_w": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "w"
+   },
+   "status": 201,
+   "result": {
+    "number": 10,
+    "title": "w",
+    "labels": []
+   }
+  },
+  "N1_add_id_as_string": {
+   "call": "POST /repos/chkorg/ev2b/issues/10/labels",
+   "body": {
+    "labels": [
+     "54"
+    ]
+   },
+   "status": 200,
+   "result": []
+  },
+  "setup_issue_w2": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "w2"
+   },
+   "status": 201,
+   "result": {
+    "number": 11,
+    "title": "w2",
+    "labels": []
+   }
+  },
+  "N2_add_mixed_id_and_name": {
+   "call": "POST /repos/chkorg/ev2b/issues/11/labels",
+   "body": {
+    "labels": [
+     53,
+     "c"
+    ]
+   },
+   "status": 400,
+   "result": {
+    "message": "labels should be an array of strings or integers",
+    "url": "http://127.0.0.1:3102/api/swagger"
+   }
+  },
+  "setup_issue_x": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "x"
+   },
+   "status": 201,
+   "result": {
+    "number": 12,
+    "title": "x",
+    "labels": []
+   }
+  },
+  "setup_issue_x_labels": {
+   "call": "POST /repos/chkorg/ev2b/issues/12/labels",
+   "body": {
+    "labels": [
+     "kind/bug",
+     "kind/x"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 56,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "X7_after_add_excl_and_nonexcl_same_scope": {
+   "call": "GET /repos/chkorg/ev2b/issues/12/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 56,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": false,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "X8_make_kind_x_exclusive": {
+   "call": "PATCH /repos/chkorg/ev2b/labels/58",
+   "body": {
+    "exclusive": true
+   },
+   "status": 200,
+   "result": {
+    "id": 58,
+    "name": "kind/x",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  },
+  "X8b_issue_labels_after": {
+   "call": "GET /repos/chkorg/ev2b/issues/12/labels",
+   "body": null,
+   "status": 200,
+   "result": [
+    {
+     "id": 56,
+     "name": "kind/bug",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 58,
+     "name": "kind/x",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "setup_issue_nested": {
+   "call": "POST /repos/chkorg/ev2b/issues",
+   "body": {
+    "title": "nested"
+   },
+   "status": 201,
+   "result": {
+    "number": 13,
+    "title": "nested",
+    "labels": []
+   }
+  },
+  "X9_add_nested_scopes": {
+   "call": "POST /repos/chkorg/ev2b/issues/13/labels",
+   "body": {
+    "labels": [
+     "scope/sub/a",
+     "scope/sub/b",
+     "scope/c"
+    ]
+   },
+   "status": 200,
+   "result": [
+    {
+     "id": 62,
+     "name": "scope/c",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    },
+    {
+     "id": 61,
+     "name": "scope/sub/b",
+     "color": "123456",
+     "exclusive": true,
+     "is_archived": false,
+     "description": ""
+    }
+   ]
+  },
+  "E4_exclusive_on_no_slash": {
+   "call": "PATCH /repos/chkorg/ev2b/labels/55",
+   "body": {
+    "exclusive": true
+   },
+   "status": 200,
+   "result": {
+    "id": 55,
+    "name": "c",
+    "color": "123456",
+    "exclusive": true,
+    "is_archived": false,
+    "description": ""
+   }
+  }
+ }
+}

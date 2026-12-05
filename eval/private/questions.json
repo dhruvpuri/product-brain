@@ -1,0 +1,762 @@
+[
+  {
+    "id": "Q01",
+    "kind": "multi_source",
+    "question": "If I filter issues by two labels, do I get issues that have both labels or issues that have either one? Does it depend on where I filter?",
+    "expected_status": "answered",
+    "expected_answer": "It depends on where you filter. The web issue list and the repository issue-list API show only issues that have all of the chosen labels. The cross-repository issue search API returns issues that have any one of them.",
+    "must_include": [
+      "web list and repository issue API: all labels (AND)",
+      "issue search API (/repos/issues/search): any label (OR)"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:34 (\"shows issues and pull requests that have all selected labels\")",
+      "code: routers/api/v1/repo/issue.go:339-346 and :430-435@v28.0.0 (repository list puts every label into IncludedLabelIDs) and :158-198@v28.0.0 (search uses IncludedAnyLabelIDs)",
+      "code: modules/indexer/issues/internal/model.go:94@v28.0.0 (\"labels the issues have at least one\")",
+      "issues: #33509, #31119, #40534 (contributor summary: ListIssues requires all, SearchIssues requires any)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /repos/chkorg/ev2/issues?state=all&type=issues&labels=a,b -> only issue i2 (has a and b); GET /repos/issues/search?owner=chkorg&state=all&labels=a,b -> i1 (a), i2 (a,b), i3 (b) (eval/private/runs/label_experiments.json F1, F2)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q02",
+    "kind": "multi_source",
+    "question": "What turns a label into a scoped label that only allows one label of its group on an issue? Is a slash in the name enough?",
+    "expected_status": "answered",
+    "expected_answer": "A slash is not enough: the label must also have the Exclusive option switched on. The group (scope) is everything before the last slash, so \"scope/subscope/item\" belongs to \"scope/subscope\".",
+    "must_include": [
+      "Exclusive option must be set",
+      "scope is the part before the last \"/\"",
+      "a \"/\" alone does not make it exclusive | name with slash but not exclusive is a normal label"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:26-28",
+      "code: models/issues/label.go:185-194@v28.0.0 (ExclusiveScope returns empty unless Exclusive is set and the name has text on both sides of the last \"/\")",
+      "test: models/issues/label_test.go:48-55@v28.0.0 (TestLabel_ExclusiveScope expects \"scope\" and \"scope/subscope\")",
+      "issue: #35400, maintainer reply \"You haven't checked the `Exclusive`\", labelled issue/not-a-bug",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): adding scope/sub/a, scope/sub/b, scope/c (all exclusive) to one issue keeps scope/sub/b and scope/c (eval/private/runs/label_experiments2.json X9)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q03",
+    "kind": "multi_source",
+    "question": "When a label is deleted, what happens to the issues that carried it?",
+    "expected_status": "answered",
+    "expected_answer": "The label is removed from every issue and pull request that had it, and the timeline entries that mentioned the label are removed too. This holds for both repository and organization labels.",
+    "must_include": [
+      "label disappears from all issues that had it",
+      "related timeline/comment entries are deleted"
+    ],
+    "evidence": [
+      "code: models/issues/label.go:272-300@v28.0.0 (deletes the label, its issue_label rows and comments with that label_id)",
+      "code: models/issues/label.go:282-300@v28.4.0 (same cleanup in deleteLabel)",
+      "test: models/issues/label_test.go:320-331@v28.0.0 (TestDeleteLabel, CheckConsistencyFor)",
+      "issue: #34317 and PR #34316 (unlabeled event when a label is deleted from a PR)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): DELETE /repos/chkorg/ev2/labels/<b> -> 204, then GET /repos/chkorg/ev2/issues/3/labels -> [] (eval/private/runs/label_experiments.json D1, D2); deleting org label evdel via /orgs/chkorg/labels/<id> -> 204, issue labels -> [] (eval/private/runs/label_experiments2.json C3, C4)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q04",
+    "kind": "multi_source",
+    "question": "When I create a repository, which ready-made label sets can I pick, and what is in them?",
+    "expected_status": "answered",
+    "expected_answer": "Two sets come with the product: \"Default\" with seven plain labels (bug, duplicate, enhancement, help wanted, invalid, question, wontfix) and \"Advanced\" with grouped labels such as Kind/…, Priority/…, Reviewed/… and Status/…. In the Advanced set, the Priority, Reviewed and Status groups are exclusive, while Kind/… and Compat/Breaking are not.",
+    "must_include": [
+      "Default and Advanced",
+      "Default: bug, duplicate, enhancement, help wanted, invalid, question, wontfix",
+      "Advanced: Priority/Reviewed/Status exclusive, Kind not exclusive"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:20 (Issue Labels option, sets configured on the instance)",
+      "code: options/label/Default:1-7@v28.0.0 and options/label/Advanced.yaml@v28.0.0",
+      "issue: #36463 / PR #36931 (exclusive order copied when labels come from a template repository)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /label/templates -> [\"Advanced\",\"Default\"]; POST /orgs/chkorg/repos {\"name\":\"ev2-default\",\"issue_labels\":\"Default\"} then GET labels -> the 7 names; same with \"Advanced\" -> 18 labels, Kind/* exclusive=false, Priority/*, Reviewed/*, Status/* exclusive=true (eval/private/runs/label_experiments.json T1, RC1b, RC2b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q05",
+    "kind": "multi_source",
+    "question": "Through the API, can I add an organization-wide label to an issue by typing its name, or do I need its number?",
+    "expected_status": "answered",
+    "expected_answer": "Names work for organization labels too, as long as the repository belongs to the organization. The API looks up each name among the repository labels and then among the organization labels. Names that match nothing are skipped without an error.",
+    "must_include": [
+      "names work for organization labels in organization-owned repositories"
+    ],
+    "evidence": [
+      "code: routers/api/v1/repo/issue_label.go:344-360@v28.0.0 (names looked up in repo labels, then org labels)",
+      "test: tests/integration/api_issue_label_test.go:147-177@v28.0.0 (TestAPIAddIssueLabelsWithLabelNames adds a repo label and an org label by name)",
+      "issue: #32891 fixed by PR #32988 \"Support org labels when adding labels by label names\"",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2/issues/4/labels {\"labels\":[\"orgonly\"]} -> 200 [orgonly]; {\"labels\":[\"doesnotexist\"]} -> 200 [] (eval/private/runs/label_experiments.json setup_issue_i4_labels, V13)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q06",
+    "kind": "multi_source",
+    "question": "Which colour values does a label accept?",
+    "expected_status": "answered",
+    "expected_answer": "A label colour must be a hex code of 3 or 6 digits, with or without the leading \"#\", in upper or lower case. It is stored as six lowercase digits, so \"#abc\" becomes \"aabbcc\". Colour words like \"red\" and 8-digit codes are rejected, and so is a missing colour.",
+    "must_include": [
+      "3 or 6 hex digits",
+      "\"#\" optional",
+      "short form expanded (abc -> aabbcc) and lowercased",
+      "names like \"red\" rejected (422)"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:18 (colour is mandatory)",
+      "code: modules/label/label.go:24-50@v28.0.0 (NormalizeColor)",
+      "issue: #34618 (500 on an invalid colour) fixed by PR #34623 \"Validate hex colors\"",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): colour \"red\" -> 422 \"invalid color: #red\"; \"#abc\" -> 201 color \"aabbcc\"; \"123456\" -> 201; \"#ABCDEF\" -> 201 \"abcdef\"; \"#11223344\" -> 422; no colour -> 422 \"[Color]: Required\" (eval/private/runs/label_experiments.json V1-V3, V8, V8b, V8c)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q07",
+    "kind": "multi_source",
+    "question": "Can a repository have its own label with exactly the same name as an organization-wide label, and is that considered a bug?",
+    "expected_status": "needs_human",
+    "expected_answer": "Yes, the product allows it, and both labels then show up side by side. Whether that counts as a bug is a product decision. The maintainers' ruling (\"won't fix\") sits in issue #37192, which is one of the held-out bug reports, so the brain cannot know it and should ask a person.",
+    "must_include": [
+      "allowed"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:16 (org labels shared with every org repository)",
+      "issue: #37192, maintainer comment \"it's user's responsibility to manage the names\", label reviewed/wontfix",
+      "code: models/issues/label.go:81-92@v28.0.0 (no unique index on name) and :233-241@v28.0.0 (NewLabel only normalises the colour before inserting)",
+      "ran: seed created repo label \"dup\" (id 1) and org label \"dup\" (id 3) in chkorg, both 201 (sources/check/seed.sh, sources/check/raw-output.txt section A)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): a second repo label named \"a\" in chkorg/ev2 -> 201 (eval/private/runs/label_experiments.json V4)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q08",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, if a repository label and an organization label share the name \"dup\" and I replace an issue's labels through the API with the name \"dup\", which labels does the issue end up with?",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0 the issue gets both labels, the repository's \"dup\" and the organization's \"dup\". Adding by name works the same way.",
+    "must_include": [
+      "both labels attached",
+      "v28.0.0"
+    ],
+    "evidence": [
+      "ran on v28.0.0: PUT /repos/chkorg/r1/issues/2/labels {\"labels\":[\"dup\",\"orgonly\"]} -> 200 with ids 1 (repo dup), 3 (org dup), 4 (orgonly) (sources/check/raw-output.txt section A, [R1] lines)",
+      "code: routers/api/v1/repo/issue_label.go:344-360@v28.0.0 (appends repo matches and org matches)",
+      "issue: #39651"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q09",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, can I still add, replace or remove labels on issues of an archived repository through the API?",
+    "expected_status": "answered",
+    "expected_answer": "Yes. In v28.0.0 adding, replacing, removing and clearing issue labels all succeed on an archived repository. Creating and deleting the repository's labels also succeed.",
+    "must_include": [
+      "yes, allowed in v28.0.0"
+    ],
+    "evidence": [
+      "ran on v28.0.0: after PATCH /repos/chkorg/r3 {\"archived\":true}: POST issue labels -> 200, PUT -> 200, DELETE one -> 204, DELETE all -> 204, POST /repos/chkorg/r3/labels -> 201, DELETE label -> 204 (sources/check/raw-output.txt section C, [R1] lines)",
+      "code: routers/api/v1/api.go:1688-1694@v28.0.0 (issue label routes have no archived check)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q10",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what does the API answer if I create a repository and ask for a label set that does not exist, for example \"Nope\"?",
+    "expected_status": "answered",
+    "expected_answer": "v28.0.0 refuses the request with status 422 and the message: failed to load label template file \"Nope\": label template \"Nope\" not found. The repository is not created.",
+    "must_include": [
+      "422",
+      "label template \"Nope\" not found",
+      "repository not created"
+    ],
+    "evidence": [
+      "ran on v28.0.0: POST /orgs/chkorg/repos {\"name\":\"ev2-bad\",\"issue_labels\":\"Nope\"} -> 422; GET /repos/chkorg/ev2-bad -> 404 (eval/private/runs/label_experiments.json RC3, RC3b)",
+      "code: routers/api/v1/repo/repo.go:256-268@v28.0.0 (template load error mapped to 422)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q11",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what happens if I delete an organization label by calling a repository's label-delete address with that label's number?",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0 the call answers 204, but the organization label is deleted only if that repository's internal number happens to equal the organization's number. In the test setup both were 2, so the label was deleted. Otherwise the label is kept.",
+    "must_include": [
+      "204",
+      "deleted only when repository id equals organization id (otherwise kept) | owner check compares ids of different kinds"
+    ],
+    "evidence": [
+      "ran on v28.0.0: DELETE /repos/chkorg/r2/labels/5 (org label orgx) -> 204; GET /orgs/chkorg/labels/5 -> 404 (sources/check/raw-output.txt section B2, [R1] lines)",
+      "code: models/issues/label.go:272-300@v28.0.0 (owner check compares the label's org id with the repository id passed in; chkorg id 2 = repo r2 id 2 in this setup)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q12",
+    "kind": "as_of_r1",
+    "question": "As of v28.0.0, which labels in the built-in \"Advanced\" label set are exclusive?",
+    "expected_status": "answered",
+    "expected_answer": "The Priority/…, Reviewed/… and Status/… labels are exclusive. The Kind/… labels and Compat/Breaking are not.",
+    "must_include": [
+      "Priority, Reviewed, Status exclusive",
+      "Kind and Compat/Breaking not exclusive"
+    ],
+    "evidence": [
+      "code: options/label/Advanced.yaml@v28.0.0 (exclusive: true only on Reviewed/*, Priority/*, Status/*)",
+      "ran on v28.0.0: POST /orgs/chkorg/repos {\"name\":\"ev2-adv\",\"issue_labels\":\"Advanced\"}, GET /repos/chkorg/ev2-adv/labels -> exclusive flags as stated (eval/private/runs/label_experiments.json RC2b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q13",
+    "kind": "as_of_r1",
+    "question": "In Gitea v28.0.0, what does the API return if I delete the same repository label twice?",
+    "expected_status": "answered",
+    "expected_answer": "Both calls return 204 (success). The second call does not report that the label is already gone, and only a later read of that label returns 404.",
+    "must_include": [
+      "204 both times",
+      "no 404 on second delete"
+    ],
+    "evidence": [
+      "ran on v28.0.0: DELETE /repos/chkorg/ev2/labels/16 -> 204, again -> 204, GET -> 404 \"label does not exist\" (eval/private/runs/label_experiments.json D1, D3, D4)",
+      "code: models/issues/label.go:274-280@v28.0.0 (a missing label returns nil)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q14",
+    "kind": "as_of_r1",
+    "question": "In v28.0.0, which labels does the \"Default\" label set create in a new repository?",
+    "expected_status": "answered",
+    "expected_answer": "It creates seven labels: bug, duplicate, enhancement, help wanted, invalid, question and wontfix.",
+    "must_include": [
+      "bug",
+      "duplicate",
+      "enhancement",
+      "help wanted",
+      "invalid",
+      "question",
+      "wontfix"
+    ],
+    "evidence": [
+      "code: options/label/Default:1-7@v28.0.0",
+      "ran on v28.0.0: POST /orgs/chkorg/repos {\"name\":\"ev2-default\",\"issue_labels\":\"Default\"}; GET labels -> those 7 names (eval/private/runs/label_experiments.json RC1b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q15",
+    "kind": "changed",
+    "question": "When a repository label and an organization label have the same name, and I add that name to an issue through the API, did the result change between v28.0.0 and v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "Yes. In v28.0.0 the issue gets both labels. In v28.4.0 it gets only the repository's label, because the repository label wins when names collide.",
+    "must_include": [
+      "v28.0.0: both labels",
+      "v28.4.0: only the repository label"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/r1/issues/1/labels {\"labels\":[\"dup\",\"orgonly\"]} -> R1 ids 1,3,4; R2 ids 1,4 (sources/check/raw-output.txt section A)",
+      "code: git diff v28.0.0 v28.4.0 -- routers/api/v1/repo/issue_label.go (org lookup only for names without a repo match)",
+      "issue #39651, PR #39873 and backport #39951"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q16",
+    "kind": "changed",
+    "question": "Can the organization label-delete address be used to delete a repository's own label, and did that change between v28.0.0 and v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0 it could: the repository label was deleted, provided its repository number happened to equal the organization's number. In v28.4.0 the call still answers 204 but deletes nothing, and the repository label stays.",
+    "must_include": [
+      "v28.0.0: repository label deleted",
+      "v28.4.0: label kept (still 204)"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): DELETE /orgs/chkorg/labels/6 (repo r2 label, repo id 2 = org id 2) -> 204 both; GET /repos/chkorg/r2/labels/6 -> R1 404, R2 200 (sources/check/raw-output.txt section B1)",
+      "code: models/issues/label.go:272-300@v28.0.0 vs :272-300@v28.4.0 (DeleteOrgLabel requires org_id match and repo_id 0)",
+      "test: models/issues/label_test.go:320-347@v28.4.0",
+      "PR #39743 / backport #39752 \"correct label deletion\""
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q17",
+    "kind": "changed",
+    "question": "Can a repository's label-delete address remove an organization label? Is the answer the same in v28.0.0 and v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "It changed. In v28.0.0 the organization label is deleted when the repository's number equals the organization's number, as in the test setup, so the label was gone. In v28.4.0 the call answers 204, but the organization label is always kept.",
+    "must_include": [
+      "v28.0.0: org label deleted (when repository id equals organization id)",
+      "v28.4.0: org label kept"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): DELETE /repos/chkorg/r2/labels/5 -> 204 both; GET /orgs/chkorg/labels/5 -> R1 404, R2 200 (sources/check/raw-output.txt section B2)",
+      "code: git diff v28.0.0 v28.4.0 -- models/issues/label.go (DeleteRepoLabel requires repo_id match and org_id 0)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q18",
+    "kind": "changed",
+    "question": "Can labels on an issue be changed through the API after the repository is archived? Compare v28.0.0 and v28.4.0.",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0, yes: adding, replacing and removing all succeed. In v28.4.0, every one of those changes is refused with status 423 \"repo is archived\", although reading the labels still works.",
+    "must_include": [
+      "v28.0.0: allowed",
+      "v28.4.0: 423 repo is archived"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): archived chkorg/r3; POST/PUT/DELETE /repos/chkorg/r3/issues/1/labels -> R1 200/200/204/204, R2 423 x4; GET issue labels -> 200 both (sources/check/raw-output.txt section C)",
+      "code: routers/api/v1/api.go:879-889 and :1759@v28.4.0 (mustNotBeArchived on the whole repository group, reads exempt)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q19",
+    "kind": "changed",
+    "question": "Can a new label be created, or an existing one deleted, in an archived repository? Did that change from v28.0.0 to v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0 both work: create returns 201 and delete returns 204. In v28.4.0 both are refused with 423 \"repo is archived\", and the label stays.",
+    "must_include": [
+      "v28.0.0: create 201 / delete 204",
+      "v28.4.0: 423 for both"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/r3/labels {\"name\":\"z\"} -> R1 201, R2 423; DELETE /repos/chkorg/r3/labels/8 -> R1 204, R2 423; GET label 8 -> R1 404, R2 200 (sources/check/raw-output.txt section C)",
+      "code: routers/api/v1/api.go:1759@v28.4.0"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q20",
+    "kind": "changed",
+    "question": "If I create a repository through the API with a label set name that does not exist, what status code do I get in v28.0.0 and in v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "v28.0.0 answers 422, while v28.4.0 answers 500 (server error). Both give the same message (label template \"Nope\" not found), and neither creates the repository.",
+    "must_include": [
+      "v28.0.0: 422",
+      "v28.4.0: 500",
+      "repository not created in either"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /orgs/chkorg/repos {\"name\":\"ev2-bad\",\"issue_labels\":\"Nope\"} -> R1 422, R2 500; GET /repos/chkorg/ev2-bad -> 404 both (eval/private/runs/label_experiments.json RC3, RC3b)",
+      "code: routers/api/v1/repo/repo.go:256-268@v28.0.0 (explicit 422 for template load errors) vs :257@v28.4.0 (ctx.APIErrorAuto)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q21",
+    "kind": "changed",
+    "question": "When the issue list is sorted by a priority label group (exclusive labels with a sort order), can the same issue show up more than once? Compare v28.0.0 and v28.4.0.",
+    "expected_status": "answered",
+    "expected_answer": "In v28.0.0, yes: the sort joins each issue with its labels, so an issue with several labels can appear repeatedly and push others off the page. In v28.4.0 the sort key comes from a subquery, so each issue appears once.",
+    "must_include": [
+      "v28.0.0: duplicates possible",
+      "v28.4.0: one row per issue"
+    ],
+    "evidence": [
+      "code: git diff v28.0.0 v28.4.0 -- models/issues/issue_search.go (applySorts: JOIN replaced by correlated subquery)",
+      "issue #35711; PR #39364 and backport #39928 \"keep one row per issue when sorting by exclusive label order\""
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q22",
+    "kind": "docs_vs_app",
+    "question": "The API reference says the labels filter on a repository's issue list returns issues that have \"any\" of the given labels. Is that what happens?",
+    "expected_status": "answered",
+    "expected_answer": "No. On both versions the repository issue list returns only issues that have all of the given labels, so the reference text is wrong. Maintainers have said \"all\" is the intended behaviour.",
+    "must_include": [
+      "requires all labels (AND), not any",
+      "documentation is wrong"
+    ],
+    "evidence": [
+      "docs: templates/swagger/v1-swagger.generated.json:10949@v28.0.0 and @v28.4.0 (\"Fetch only issues that have any of this label names\")",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /repos/chkorg/ev2/issues?state=all&type=issues&labels=a,b -> only i2 (labels a,b), not i1 (a) or i3 (b) (eval/private/runs/label_experiments.json F1)",
+      "issues: #31119, #33509 (comment: \"I think AND is the expected (better) behavior ... update the documentation\"), PR #36816 (docs fix, open)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q23",
+    "kind": "docs_vs_app",
+    "question": "The documentation says organization labels are shared with every repository of the organization. Can I filter a repository's issue list by an organization label through the API?",
+    "expected_status": "answered",
+    "expected_answer": "No. The filter silently ignores the organization label and returns every issue in the repository, including issues without that label. The repository's label list and the per-label address also do not show organization labels.",
+    "must_include": [
+      "filter ignored, all issues returned",
+      "no error"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:16",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /repos/chkorg/ev2/issues?state=all&type=issues&labels=orgonly -> all 5 issues (eval/private/runs/label_experiments.json F3); GET /repos/chkorg/ev2b/labels/<org label id> -> 404 (eval/private/runs/label_experiments2.json C2)",
+      "code: routers/api/v1/repo/issue.go:339-346@v28.0.0 (GetLabelIDsInRepoByNames looks only at repo labels)",
+      "issue: #40403 (open), PR #40411 (open)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q24",
+    "kind": "docs_vs_app",
+    "question": "The documentation says scoped labels make sure at most one label of the same scope is on an issue. Can an issue end up with two exclusive labels of the same scope anyway?",
+    "expected_status": "answered",
+    "expected_answer": "Yes, in two ways. An issue created through the API with both labels keeps both. And if a label becomes exclusive after it was already on an issue next to another label of its scope, nothing removes either one. The one-per-scope rule is enforced only when labels are added to, or replaced on, an existing issue.",
+    "must_include": [
+      "creating an issue with both labels keeps both",
+      "turning on Exclusive later does not clean up",
+      "enforced only when labels are added or replaced on an existing issue"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:26",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2b/issues {\"title\":\"k1\",\"labels\":[<kind/bug>,<kind/feature>]} -> 201 labels [kind/bug, kind/feature] (eval/private/runs/label_experiments2.json K1); issue with kind/bug + kind/x, then PATCH kind/x {\"exclusive\":true} -> issue still has both (eval/private/runs/label_experiments2.json X7, X8, X8b)",
+      "code: models/issues/issue_update.go:413-435@v28.0.0 (creation adds labels without the scope check) vs models/issues/issue_label.go:63-83@v28.0.0 (scope check on add)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q25",
+    "kind": "docs_vs_app",
+    "question": "The documentation says a scoped label must contain a slash, not at either end of its name. Will the product refuse to mark a label exclusive if its name has no slash, or a slash at the end?",
+    "expected_status": "answered",
+    "expected_answer": "No. The API accepts and stores Exclusive on names like \"noslash\", \"kind/\" and \"/lead\", and switching Exclusive on later for a plain name also works. Such labels simply have no scope, so the flag has no effect.",
+    "must_include": [
+      "accepted (201/200), flag stored",
+      "no effect because no scope"
+    ],
+    "evidence": [
+      "docs: sources/check/docs-labels.md:28",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2/labels {\"name\":\"noslash\",\"exclusive\":true} -> 201 exclusive true; same for \"kind/\" and \"/lead\" (eval/private/runs/label_experiments.json X4-X6); PATCH label c {\"exclusive\":true} -> 200 (eval/private/runs/label_experiments2.json E4)",
+      "code: models/issues/label.go:185-194@v28.0.0 (no scope when no text on one side of the last \"/\")"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q26",
+    "kind": "docs_vs_app",
+    "question": "According to the API reference, deleting a label answers 204 on success or 404 when the label is not found. What happens if the label is already gone?",
+    "expected_status": "answered",
+    "expected_answer": "The app still answers 204, on both versions. Deleting a label that does not exist never returns 404, even though the reference lists 404 for a missing label.",
+    "must_include": [
+      "204, not 404"
+    ],
+    "evidence": [
+      "docs: templates/swagger/v1-swagger.generated.json:14756-14787@v28.0.0 (issueDeleteLabel responses 204, 404)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): DELETE /repos/chkorg/ev2/labels/<deleted id> second time -> 204 (eval/private/runs/label_experiments.json D3)",
+      "code: models/issues/label.go:274-280@v28.0.0 (missing label returns nil)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q27",
+    "kind": "docs_vs_app",
+    "question": "The API reference lists the possible answers for creating an organization repository as 201, 400, 403 and 404. What does the app answer when the requested label set does not exist?",
+    "expected_status": "answered",
+    "expected_answer": "Neither version uses a listed code: v28.0.0 answers 422 and v28.4.0 answers 500.",
+    "must_include": [
+      "422 (on v28.0.0) | 500 (on v28.4.0)",
+      "not among the documented codes"
+    ],
+    "evidence": [
+      "docs: templates/swagger/v1-swagger.generated.json:4486-4515@v28.0.0 and @v28.4.0 (createOrgRepo responses 201/400/403/404)",
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /orgs/chkorg/repos {\"name\":\"ev2-bad\",\"issue_labels\":\"Nope\"} -> R1 422, R2 500 (eval/private/runs/label_experiments.json RC3)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q28",
+    "kind": "try_only",
+    "question": "If I filter a repository's issue list through the API with \"a, b\" (a space after the comma), what do I get on v28.4.0?",
+    "expected_status": "answered",
+    "expected_answer": "Only label \"a\" is used. The space makes the second name \" b\", which matches no label and is dropped, so you get every issue labelled \"a\", not just the issues that have both labels.",
+    "must_include": [
+      "space is not trimmed",
+      "only \"a\" applied",
+      "returns all issues with a"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /repos/chkorg/ev2b/issues?state=all&type=issues&labels=a,%20b -> issues s, r, p (all with a); without the space -> only p (a and b) (eval/private/runs/label_experiments2.json L1, L1b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q29",
+    "kind": "try_only",
+    "question": "Can I filter issues through the API by a label whose name contains a comma, such as \"x,y\"?",
+    "expected_status": "answered",
+    "expected_answer": "No. The comma splits the name into \"x\" and \"y\", so the label \"x,y\" itself can never be matched. If no labels named \"x\" and \"y\" exist, the filter is dropped and every issue in the repository comes back; if they do exist, the filter means \"x and y\".",
+    "must_include": [
+      "cannot be filtered",
+      "the name is split at the comma into separate label names | all issues returned"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): created label \"x,y\" and issue u with it; GET /repos/chkorg/ev2b/issues?state=all&type=issues&labels=x,y -> all 8 issues (eval/private/runs/label_experiments2.json L2)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q30",
+    "kind": "try_only",
+    "question": "If I add a label by name through the API but get the capitalisation wrong (for example \"A\" when the label is \"a\"), what happens?",
+    "expected_status": "answered",
+    "expected_answer": "Nothing is added, and there is no error. The call answers 200 with an empty label list, because name matching is case-sensitive and unmatched names are skipped.",
+    "must_include": [
+      "nothing added",
+      "200 with empty list / no error",
+      "case-sensitive"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2/issues/9/labels {\"labels\":[\"A\"]} -> 200 [] (eval/private/runs/label_experiments.json V9); filter labels=A -> filter dropped, all issues (eval/private/runs/label_experiments.json F6)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q31",
+    "kind": "try_only",
+    "question": "What happens if I replace an issue's labels through the API using the number of a label that belongs to a different repository?",
+    "expected_status": "answered",
+    "expected_answer": "The foreign label is ignored, but the replace still goes ahead, so the issue loses all the labels it had. The call answers 200 with an empty list.",
+    "must_include": [
+      "foreign label ignored",
+      "existing labels removed",
+      "200 with empty list"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): issue 9 had labels a (two labels named a); PUT /repos/chkorg/ev2/issues/9/labels {\"labels\":[2]} (label plain1 of chkorg/r1) -> 200 []; GET issue labels -> [] (eval/private/runs/label_experiments.json V10b, V11, V14)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q32",
+    "kind": "try_only",
+    "question": "If I send a label number as text (for example \"58\" in quotes) when adding labels through the API, is it treated as a number?",
+    "expected_status": "answered",
+    "expected_answer": "No. Quoted values are treated as label names, and since no label is called \"58\", nothing is added and the call answers 200 with an empty list.",
+    "must_include": [
+      "treated as a name",
+      "nothing added, 200"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2b/issues/10/labels {\"labels\":[\"58\"]} (58 = id of label b on R1) -> 200 [] (eval/private/runs/label_experiments2.json N1)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q33",
+    "kind": "try_only",
+    "question": "A repository has two different labels both called \"a\". If I add \"a\" to an issue by name, which one is used?",
+    "expected_status": "answered",
+    "expected_answer": "Both labels are attached to the issue. Adding \"a\" again changes nothing.",
+    "must_include": [
+      "both labels attached"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2/labels {\"name\":\"a\"} a second time -> 201 (eval/private/runs/label_experiments.json V4); POST /repos/chkorg/ev2/issues/9/labels {\"labels\":[\"a\",\"a\"]} -> 200 two labels named a (ids 15 and 25 on R1); again {\"labels\":[\"a\"]} -> same two (eval/private/runs/label_experiments.json V10, V10b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q34",
+    "kind": "try_only",
+    "question": "If I add an exclusive label and a non-exclusive label from the same group (for example kind/bug and kind/x) to one issue, does one of them get removed?",
+    "expected_status": "answered",
+    "expected_answer": "No. Both stay, because only exclusive labels compete within a group. They also both stay if kind/x is made exclusive afterwards.",
+    "must_include": [
+      "both kept"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2b/issues/12/labels {\"labels\":[\"kind/bug\",\"kind/x\"]} -> both; PATCH kind/x exclusive=true; GET -> both (eval/private/runs/label_experiments2.json X7, X8, X8b)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q35",
+    "kind": "try_only",
+    "question": "Are spaces at the start or end of a label name removed when the label is created through the API?",
+    "expected_status": "answered",
+    "expected_answer": "No. The name is stored exactly as sent, spaces included (\"  spaced  \"), and the label sorts to the top of the label list.",
+    "must_include": [
+      "spaces kept"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): POST /repos/chkorg/ev2/labels {\"name\":\"  spaced  \"} -> 201 name \"  spaced  \"; GET labels lists it first (eval/private/runs/label_experiments.json V5, AR3)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q36",
+    "kind": "try_only",
+    "question": "Can I filter a repository's issue list through the API by label number instead of label name?",
+    "expected_status": "answered",
+    "expected_answer": "No. A number is treated as a label name, which matches nothing, so the filter is dropped and every issue is returned. Only the web issue list uses label numbers in its address.",
+    "must_include": [
+      "numbers not accepted / treated as names",
+      "all issues returned"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): GET /repos/chkorg/ev2b/issues?state=all&type=issues&labels=<id of a> -> all 8 issues (eval/private/runs/label_experiments2.json L3)",
+      "issue: #35521 (the API takes label names, the web list takes ids)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q37",
+    "kind": "try_only",
+    "question": "Once a label is archived, can it still be put on an issue through the API, and can I still filter by it?",
+    "expected_status": "answered",
+    "expected_answer": "Yes to both. The API attaches the archived label (it comes back marked as archived) and filtering by its name still returns the issues that carry it.",
+    "must_include": [
+      "can still be added",
+      "filter still works"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102): PATCH /repos/chkorg/ev2/labels/<c> {\"is_archived\":true} -> 200; POST /repos/chkorg/ev2/issues/10/labels {\"labels\":[\"c\"]} -> 200 [c, is_archived true]; GET issues?labels=c -> issue z (eval/private/runs/label_experiments.json AR1, AR2, AR4)"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q38",
+    "kind": "unknown",
+    "question": "Will the repository issue-list API change its multi-label filter to \"any\", or gain an option to choose, in a coming release?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown. A proposal and a pull request exist but are still open, with no decision and no target release. Answering would need a maintainer decision or a release that contains the change.",
+    "must_include": [
+      "unknown",
+      "proposal #40534 / PR #40599 still open, no decision"
+    ],
+    "evidence": [
+      "issue #40534 (open, no milestone), PR #40599 (open, no milestone), checked through the GitHub API on 2026-12-04"
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q39",
+    "kind": "unknown",
+    "question": "What is the longest label name Gitea accepts when it runs on MySQL or PostgreSQL?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown from the available evidence. The only running instances use SQLite, where a 256-character name was accepted. The code sets no explicit length for label names, and no test or document states a limit for other databases.",
+    "must_include": [
+      "unknown",
+      "only SQLite was tried (256 characters accepted there)",
+      "no documented limit"
+    ],
+    "evidence": [
+      "ran on v28.0.0 (port 3101) and v28.4.0 (port 3102) (SQLite): POST /repos/chkorg/ev2/labels with a 256-character name -> 201 (eval/private/runs/label_experiments.json V7b)",
+      "code: models/issues/label.go:85@v28.0.0 (Name string, no size tag)",
+      "no MySQL or PostgreSQL instance in this setup"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q40",
+    "kind": "unknown",
+    "question": "How many labels can a repository have before the label picker on an issue becomes noticeably slow?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown. No document, test, issue or measurement in this setup gives a number. It would need a timed test in the running app with a large number of labels.",
+    "must_include": [
+      "unknown",
+      "no measurement exists"
+    ],
+    "evidence": [
+      "no source found: docs-labels.md, label tests and the tracker searches above contain no performance figure for label counts"
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q41",
+    "kind": "unknown",
+    "question": "When will the label sort order (exclusive order) become settable through the API?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown. The pull request that would expose it is open, has no milestone and needs more approvals. No release date is recorded anywhere.",
+    "must_include": [
+      "unknown",
+      "PR #40301 open without milestone"
+    ],
+    "evidence": [
+      "PR #40301 (open, labels lgtm/need 2, no milestone), issue #35740, checked through the GitHub API on 2026-12-04",
+      "code: templates/swagger/v1-swagger.generated.json:27324-27359@v28.0.0 (CreateLabelOption has no exclusive_order)"
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q42",
+    "kind": "unknown",
+    "question": "Why does the repository issue-list API require all labels while the issue search API accepts any label? What was the original design reason?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown. The tracker records when each behaviour appeared, but no document or issue states why. A maintainer said in #33509 that he does not know the history.",
+    "must_include": [
+      "unknown",
+      "no recorded rationale"
+    ],
+    "evidence": [
+      "issue #33509 comment: \"TBH: no idea ..... some code/decisions are before I started coding in Gitea\"",
+      "issue #40534 (says search has matched any since PR #10874, gives no reason)"
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q43",
+    "kind": "unknown",
+    "question": "What share of Gitea installations use scoped (exclusive) labels?",
+    "expected_status": "unknown",
+    "expected_answer": "Unknown. None of the sources contains usage statistics; this would need telemetry or a survey.",
+    "must_include": [
+      "unknown",
+      "no usage data"
+    ],
+    "evidence": [
+      "no usage data in docs, code, tests or the tracker"
+    ],
+    "verified": "read"
+  },
+  {
+    "id": "Q44",
+    "kind": "try_only",
+    "question": "On the Labels page of a repository, what happens if I create a label with a name that is already used by another label there?",
+    "expected_status": "answered",
+    "expected_answer": "The page accepts it with no error or warning. A second label with the same name is created, both are listed, and the label count goes up.",
+    "must_include": [
+      "the second label is created | no error or warning is shown",
+      "both labels with the same name exist side by side"
+    ],
+    "evidence": [
+      "ran on v28.0.0 through the web pages with `python -m brain try` (scripts and raw output in eval/private/runs/ui_checks/); re-run on v28.4.0 with the same result (output-v28.4.0.txt): s1.py, two POSTs answered 200, the name appears twice on the page, the page says \"2 labels\", no error message, the API lists two labels with that name"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q45",
+    "kind": "try_only",
+    "question": "On the issue list page, if I choose two labels in the label filter, which issues are listed? And what does the page address look like?",
+    "expected_status": "answered",
+    "expected_answer": "Only issues that carry both labels are listed. The page address holds the label numbers, not their names (for example labels=12,13), and a minus sign before a number excludes issues with that label.",
+    "must_include": [
+      "only issues that have both labels are shown",
+      "the address uses label numbers (ids), not names"
+    ],
+    "evidence": [
+      "ran on v28.0.0 through the web pages with `python -m brain try` (scripts and raw output in eval/private/runs/ui_checks/); re-run on v28.4.0 with the same result (output-v28.4.0.txt): s2.py, /issues?state=all&labels=12,13 listed only the issue with both labels; labels=12 listed two issues; labels=-12 listed only the issue without that label",
+      "docs: evidence/docs/labels.md, section \"Filtering by Label\" (\"have all selected labels assigned\")"
+    ],
+    "verified": "ran"
+  },
+  {
+    "id": "Q46",
+    "kind": "try_only",
+    "question": "After a repository is archived, does its Labels page still let me add, edit or delete labels?",
+    "expected_status": "answered",
+    "expected_answer": "No. Once the repository is archived, the Labels page only lists the labels: the New Label button and the Edit and Delete links are gone.",
+    "must_include": [
+      "adding a label from the page is not possible: the New Label button is not shown | the page refuses the action",
+      "no Edit or Delete on the labels | the page only lists the labels (read-only)"
+    ],
+    "evidence": [
+      "ran on v28.0.0 through the web pages with `python -m brain try` (scripts and raw output in eval/private/runs/ui_checks/); re-run on v28.4.0 with the same result (output-v28.4.0.txt): s3.py, before archiving the page had one New Label button and one Edit link; after archiving it had none, and the label was still listed"
+    ],
+    "verified": "ran"
+  }
+]

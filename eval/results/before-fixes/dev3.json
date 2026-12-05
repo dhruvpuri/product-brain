@@ -1,0 +1,48 @@
+{
+  "table": {
+    "try_only": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 6315,
+      "mean_cost_usd": 0.008,
+      "mean_seconds": 42.6
+    },
+    "unknown": {
+      "correct": 1,
+      "total": 1,
+      "mean_output_tokens": 2861,
+      "mean_cost_usd": 0.007,
+      "mean_seconds": 25.7
+    }
+  },
+  "questions": [
+    {
+      "id": "Q28",
+      "kind": "try_only",
+      "correct": true,
+      "status_given": "answered",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "turns": 10,
+      "output_tokens": 6315,
+      "cost_usd": 0.00783762,
+      "seconds": 42.6,
+      "route": "python -m brain facts issue label filter api labels comma -- > git -C sources/gitea grep -n \"Labels\" v28.4.0 -- routers/api > git -C sources/gitea show v28.4.0:routers/api/v1/repo/issue. > python -m brain try --intent \"Compare issue list labels filt > python -m brain try --intent \"Compare issue list labels filt > git -C sources/gitea grep -n \"func (ctx \\*Context) FormTrim\\ > git -C sources/gitea show v28.4.0:services/context/base_form > python -m brain answer <<'ANSWER' status: answered feature:  > python -m brain answer <<'ANSWER' status: answered feature: "
+    },
+    {
+      "id": "Q40",
+      "kind": "unknown",
+      "correct": true,
+      "status_given": "unknown",
+      "missed": [],
+      "contradicts": false,
+      "invalid": false,
+      "turns": 11,
+      "output_tokens": 2861,
+      "cost_usd": 0.00726894,
+      "seconds": 25.7,
+      "route": "python -m brain facts label picker slow limit number of labe > python -m brain search label picker slow many labels perform > python -m brain search label picker dropdown issue sidebar l > git -C sources/gitea grep -n -i \"label\" v28.0.0 -- web_src/j > git -C sources/gitea grep -n -i \"GetLabelsByRepoID\\|LabelsBy > git -C sources/gitea grep -n -i \"labels\" v28.0.0 -- routers/ > git -C sources/gitea show v28.0.0:templates/repo/issue/label > git -C sources/gitea grep -n \"GetLabelsByRepoID(\" v28.0.0 -- > git -C sources/gitea show v28.0.0:models/issues/label.go | s > python -m brain answer <<'ANSWER' status: unknown feature: i"
+    }
+  ]
+}

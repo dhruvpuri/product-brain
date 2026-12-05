@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Q28",
+    "kind": "try_only",
+    "question": "If I filter a repository's issue list through the API with \"a, b\" (a space after the comma), what do I get on v28.4.0?"
+  },
+  {
+    "id": "Q30",
+    "kind": "try_only",
+    "question": "If I add a label by name through the API but get the capitalisation wrong (for example \"A\" when the label is \"a\"), what happens?"
+  },
+  {
+    "id": "Q40",
+    "kind": "unknown",
+    "question": "How many labels can a repository have before the label picker on an issue becomes noticeably slow?"
+  },
+  {
+    "id": "Q25",
+    "kind": "docs_vs_app",
+    "question": "The documentation says a scoped label must contain a slash, not at either end of its name. Will the product refuse to mark a label exclusive if its name has no slash, or a slash at the end?"
+  },
+  {
+    "id": "Q19",
+    "kind": "changed",
+    "question": "Can a new label be created, or an existing one deleted, in an archived repository? Did that change from v28.0.0 to v28.4.0?"
+  },
+  {
+    "id": "Q14",
+    "kind": "as_of_r1",
+    "question": "In v28.0.0, which labels does the \"Default\" label set create in a new repository?"
+  },
+  {
+    "id": "Q04",
+    "kind": "multi_source",
+    "question": "When I create a repository, which ready-made label sets can I pick, and what is in them?"
+  },
+  {
+    "id": "Q06",
+    "kind": "multi_source",
+    "question": "Which colour values does a label accept?"
+  }
+]
