@@ -10,7 +10,7 @@ from capture.nodes import locator_path
 
 REPO_NAME = re.compile(r"try-[0-9a-f]{8}")  # the throwaway organization and repository each "try" run makes
 APP_ADDRESS = re.compile(r"http://127\.0\.0\.1:\d+")
-LONG_DIGITS = re.compile(r"\d{6,}")  # time-based names; ids are deliberately not masked (a replay that differs retires the fact)
+LONG_DIGITS = re.compile(r"\d{6,}")  # time-based names; short ids are not masked, so a replay that differs only in ids goes to the judge
 RELATIVE_TIME = re.compile(r"\b(?:(?:\d+|a|an)\s+(?:second|minute|hour|day|week|month|year)s?\s+ago|(?:just\s+)?now)\b", re.I)
 CODE_SOURCES = ("code", "test")
 

@@ -32,7 +32,7 @@ def resolve(conn: sqlite3.Connection, cite: str) -> tuple[dict[str, Any] | None,
     kind, _, rest = cite.partition(":")
     if kind in ("fact", "evidence") and rest.isdigit():
         row = db.get_fact(conn, int(rest)) if kind == "fact" else db.get_evidence(conn, int(rest))
-        return ({kind: row}, None) if row else (None, f"{cite} does not exist or is not visible")
+        return ({kind: row}, None) if row else (None, f"{cite} does not exist")
     if kind == "code":
         excerpt, reason = check_code(cite)
         return ({"code": excerpt}, None) if excerpt else (None, f"{cite}: {reason}")

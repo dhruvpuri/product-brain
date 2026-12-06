@@ -59,7 +59,7 @@ Code decides everything that has a right answer that can be computed: whether a 
 
 ### Why one answering agent and not a planner, a retriever and a judge
 
-I considered splitting it. The split would mean one prompt writes a plan, another runs it, a third judges the result, and each handover passes a summary. The useful information here is evidence ids and exact observations, and summaries lose those. A single session keeps them in view from the first search to the final cite. I did separate the check that an answer is acceptable. Most of it is code, because "does this cite exist and is it visible" should not depend on a model's opinion. Whether the cited text supports the claim does need reading, so a separate model call decides that, and it sees only the claims and the cited text. In the first R2 run, 19 of 46 answers were rejected at least once before being accepted, most often over the format of a conflict link (section 10).
+I considered splitting it. The split would mean one prompt writes a plan, another runs it, a third judges the result, and each handover passes a summary. The useful information here is evidence ids and exact observations, and summaries lose those. A single session keeps them in view from the first search to the final cite. I did separate the check that an answer is acceptable. Most of it is code, because "does this cite point at something real" should not depend on a model's opinion. Whether the cited text supports the claim does need reading, so a separate model call decides that, and it sees only the claims and the cited text. In the first R2 run, 19 of 46 answers were rejected at least once before being accepted, most often over the format of a conflict link (section 10).
 
 ### Why separate agents for the test author and the triager
 
@@ -120,12 +120,12 @@ The tracker is handled differently. Its items (342 issues at R1, plus 12 pull re
 | The same, as of an earlier release | "as of R1" and "what changed" questions | The three lifetime columns |
 | Best facts within N tokens | Test author | Confidence to rank |
 | Word search within a source and release | Every question; duplicate search in triage | The full-text index, `source`, `release` |
-| Does this cite resolve, and is it visible | `answer` | Ids and the three lifetime columns |
+| Does this cite resolve | `answer` | Ids of facts and evidence; path, lines and tag for code |
 | Old row against new row | Update | `locator` (or function name) and `sha256` |
 
 ### Why one SQLite file
 
-A copy of the file is a snapshot. Every evaluation run works on its own copy, so runs cannot contaminate each other, and the two snapshots in the repository are the sample output. A graph database would add a server and a query language for a graph of about 600 nodes whose only traversal is one hop.
+A copy of the file is a snapshot. Every evaluation run works on its own copy, so runs cannot contaminate each other, and the notebooks in `snapshots/` are such copies: the build at each release, and the copies the sample answers and the triage were written into. A graph database would add a server and a query language for a graph of about 600 nodes whose only traversal is one hop.
 
 ### Confidence
 
@@ -388,6 +388,8 @@ The larger problem is the test set. Most of the regression reports concern versi
 - The tracker is searchable text with no graph edges. "Reported in" and "fixed by" links were planned and not built.
 - Pull-request history is thin. The R1 notebook holds 342 issues and no pull requests, because the source checkout starts at R1 and has no earlier log. The update adds the 12 pull requests merged between the releases that touch label files. They are searchable text with no edge to the function they changed, and one of them misleads the agent on Q33.
 - Function-to-test links use name matching and skip methods.
+- The one-link expansion in `facts` is coarse. Every statement hangs off one of eight feature nodes, so one matching fact pulls in most of its feature, and the ranking by matching words does the real selection. This is part of why switching the graph off changes so little.
+- Which facts are visible at a release is enforced when facts are fetched. The acceptance check confirms that a cited fact exists and does not check that it is current, because a claim about an older release may rightly cite a retired fact.
 - Facts held back by an update are not re-read automatically.
 - A procedure is saved on first success, not after repetition.
 - The test author produced one test. The triage test set is poorly matched to the two releases.

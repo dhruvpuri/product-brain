@@ -16,9 +16,11 @@ The design, the trade-offs and the results are in [docs/design.md](docs/design.m
 | The triager's labels on 14 real bug reports | [samples/triage.md](samples/triage.md) |
 | Three full runs side by side, and the same questions asked a second time | [samples/full-runs.md](samples/full-runs.md), [samples/second-pass.md](samples/second-pass.md) |
 | A person's correction changing what the brain holds | [samples/correction.md](samples/correction.md) |
-| The notebook itself at R1 and R2 (SQLite) | [snapshots/](snapshots/) |
+| The notebook itself at R1 and R2 (SQLite), and the copies the samples were written into | [snapshots/](snapshots/) |
 | The question set, the answer key and how it was written | [eval/](eval/), [eval/README.md](eval/README.md) |
 | Score tables for every run (an earlier round of runs is in `before-fixes/`) | [eval/results/](eval/results/) |
+
+Fact and evidence numbers in a sample file refer to the notebook that run wrote into: `snapshots/answers-v28.0.0.db` for the R1 answers, `snapshots/answers-v28.4.0.db` for the R2 answers and `snapshots/triage-v28.4.0.db` for the triage. Any SQLite viewer can look one up (`select * from fact where id = 675`). The screenshots those samples name are in `work/screens/`. Each is the browser page as the live check left it, so a check made only through the API shows the dashboard with its activity list; the observations themselves are in the notebook.
 
 ## How it is laid out
 

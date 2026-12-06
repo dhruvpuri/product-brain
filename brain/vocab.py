@@ -1,6 +1,6 @@
 """The fixed words the notebook uses, so facts from different sources line up.
 
-Reads: nothing. Writes: nothing. Imported by db.py, extract.py and the capture files.
+Reads: nothing. Writes: nothing. Imported by db.py, recall.py, answer.py and the capture files.
 New words are added here on purpose, never invented by the model.
 """
 
@@ -35,11 +35,8 @@ PREDICATES = {
     "says": "the evidence states this about the subject (statement in value)",
     "part_of": "endpoint, screen or code belongs to a feature",
     "handled_by": "endpoint or screen is served by this code",
-    "calls": "code calls code",
     "tested_by": "code or endpoint is exercised by this test",
     "documented_in": "feature or endpoint is described in this doc section",
-    "reported_in": "feature or endpoint is the subject of this issue",
-    "fixed_by": "issue was fixed by this pull request",
 }
 
 # Whom to believe about what the product does: a starting confidence per source.

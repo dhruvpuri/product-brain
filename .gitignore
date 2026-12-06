@@ -4,5 +4,6 @@ sources/
 __pycache__/
 *.pyc
 work/
+runs/
 # The working notebook; finished snapshots are saved separately.
 /brain.db
