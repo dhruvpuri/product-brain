@@ -2,7 +2,7 @@
 
 A knowledge service for one feature area of one product: issue labels in [Gitea](https://github.com/go-gitea/gitea), at releases v28.0.0 (R1) and v28.4.0 (R2).
 
-It captures five sources (documentation, screens of the running application, code, tests, issue and pull-request history) into a notebook of evidence and facts. It answers questions with evidence a reader can check, tries things in the running application when reading is not enough, moves to a new release without being rebuilt, and keeps what it finds out. Two agents depend on it: one writes a browser test for a feature, one labels bug reports.
+It captures five sources (documentation, screens of the running application, code, tests, issue and pull-request history; the pull requests are added by the move to R2) into a notebook of evidence and facts. It answers questions with evidence a reader can check, tries things in the running application when reading is not enough, moves to a new release without being rebuilt, and keeps what it finds out. Two agents depend on it: one writes a browser test for a feature, one labels bug reports.
 
 The design, the trade-offs and the results are in [docs/design.md](docs/design.md).
 
@@ -10,17 +10,17 @@ The design, the trade-offs and the results are in [docs/design.md](docs/design.m
 
 | If you want | Open |
 |---|---|
-| The brain's answers with their evidence, at R1 and at R2 | [samples/answers-v28.0.0.md](samples/answers-v28.0.0.md), [samples/answers-v28.4.0.md](samples/answers-v28.4.0.md) |
-| The runs with one part switched off, beside the three full runs | [samples/switched-off.md](samples/switched-off.md) |
+| The brain's answers with their evidence, at R1 (38 questions, run `r1`) and at R2 (46 questions, run `r2a`, the first of three full runs). Which answers were scored correct is in `eval/results/r1.md` and `eval/results/r2a.md` | [samples/answers-v28.0.0.md](samples/answers-v28.0.0.md), [samples/answers-v28.4.0.md](samples/answers-v28.4.0.md) |
+| The runs with one part switched off, beside the three full runs (columns `r2a`, `r2b`, `r2c`) | [samples/switched-off.md](samples/switched-off.md) |
 | The browser test the test author wrote | [generated_tests/test_scoped_label.py](generated_tests/test_scoped_label.py) |
-| The triager's labels on 14 real bug reports | [samples/triage.md](samples/triage.md) |
-| Three full runs side by side, and the same questions asked a second time | [samples/full-runs.md](samples/full-runs.md), [samples/second-pass.md](samples/second-pass.md) |
+| The triager's labels on 14 real bug reports. How each compares with the maintainers' own label is in `eval/results/triage4.md` | [samples/triage.md](samples/triage.md) |
+| The same questions asked a second time | [samples/second-pass.md](samples/second-pass.md) |
 | A person's correction changing what the brain holds | [samples/correction.md](samples/correction.md) |
 | The notebook itself at R1 and R2 (SQLite), and the copies the samples were written into | [snapshots/](snapshots/) |
 | The question set, the answer key and how it was written | [eval/](eval/), [eval/README.md](eval/README.md) |
-| Score tables for every run (an earlier round of runs is in `before-fixes/`) | [eval/results/](eval/results/) |
+| Score tables for every run (`dev4` is the eight practice questions; an earlier round of runs is in `before-fixes/`) | [eval/results/](eval/results/) |
 
-Fact and evidence numbers in a sample file refer to the notebook that run wrote into: `snapshots/answers-v28.0.0.db` for the R1 answers, `snapshots/answers-v28.4.0.db` for the R2 answers and `snapshots/triage-v28.4.0.db` for the triage. Any SQLite viewer can look one up (`select * from fact where id = 675`). The screenshots those samples name are in `work/screens/`. Each is the browser page as the live check left it, so a check made only through the API shows the dashboard with its activity list; the observations themselves are in the notebook.
+Fact and evidence numbers in a sample file refer to the notebook that run wrote into: `snapshots/answers-v28.0.0.db` for the R1 answers, `snapshots/answers-v28.4.0.db` for the R2 answers, `snapshots/triage-v28.4.0.db` for the triage and `snapshots/correction-v28.4.0.db` for the correction. Any SQLite viewer can look one up (`select * from fact where id = 675`). The screenshots those samples name are in `work/screens/`. Each is the browser page as the live check left it, so a check made only through the API shows the dashboard with its activity list; the observations themselves are in the notebook.
 
 ## How it is laid out
 
@@ -45,7 +45,7 @@ The six commands, each `python -m brain <command>`, each printing JSON:
 | `answer` | Accepts or rejects an answer given on standard input |
 | `correct <fact id> "<statement>" --by NAME` | A person replaces a fact |
 
-Setting `BRAIN_OFF` to `graph` or `live` switches that part off. `BRAIN_DB` chooses the notebook file. The memory-off comparison is done by the runner: `eval.run --off memory` restores a fresh copy of the snapshot before every question.
+Setting `BRAIN_OFF` to `graph` or `live` switches that part off (`graph` turns off `facts`; `context` stays available, see section 13 of the design document). `BRAIN_DB` chooses the notebook file. The memory-off comparison is done by the runner: `eval.run --off memory` restores a fresh copy of the snapshot before every question.
 
 ## Running it yourself
 
@@ -59,7 +59,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m playwright install chromium
 
-python -m unittest discover -s tests              # 126 tests, a few seconds
+python -m unittest discover -s tests              # 129 tests, a few seconds
 
 python -m setup.gitea download v28.0.0            # the two Gitea programs, checksum verified
 python -m setup.gitea download v28.4.0
@@ -75,6 +75,7 @@ python -m setup.gitea upgrade                     # copies the data and starts v
 python -m capture.update v28.4.0                  # moves the notebook to R2: a handful of model calls
 python -m brain facts archived repository
 python -m brain facts archived repository --as-of v28.0.0
+python generated_tests/test_scoped_label.py       # the generated browser test, against the running application
 
 python -m setup.gitea stop v28.4.0
 ```
@@ -98,7 +99,7 @@ A run of the 46 questions takes about 40 minutes.
 
 | What | Result |
 |---|---|
-| Questions correct at R1 | 32 of 38 |
+| Questions correct at R1 | 32 of 38 (the other eight questions concern R2) |
 | Questions correct at R2, three separate runs | 35, 32 and 34 of 46 |
 | Without the graph / without live checks / without memory | 36 / 33 / 34 of 46 |
 | Same questions a second time | 38 of 46, at 82% of the first cost |

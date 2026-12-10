@@ -17,7 +17,7 @@ Questions use the words a QA person would use, and the evidence field holds the 
 
 ## What "verified" means
 
-- `ran`: the exact API calls were sent to both running versions, and the result is recorded. Raw results are in `private/runs/` (the `label_experiments*.json` files, plus the scripts that produced them) and in `sources/check/raw-output.txt`. The scripts start and stop the two local instances and write only to throwaway repositories named `ev2*`.
+- `ran`: the exact API calls were sent to both running versions, and the result is recorded. Raw results are in `private/runs/` (the `label_experiments*.json` files, plus the scripts that produced them). The scripts started and stopped the two local instances and wrote only to throwaway repositories named `ev2*`. They are kept as a record: they read a token file that is not in the repository, so they do not run as they are.
 - `read`: the answer comes from code, the tracker or a pull request read at the cited tag or URL. Nothing was run for it.
 
 ## Known weak spots
@@ -32,7 +32,7 @@ Questions use the words a QA person would use, and the evidence field holds the 
 
 ## Changes to the answer key after the first full run
 
-The first full run on v28.0.0 scored 28 of 38 against the key as first written (saved as `results/r1_first_key`). Reading the ten misses showed that six were faults in the key, not in the answers. Each change is listed here; the four remaining misses stand.
+The first full run on v28.0.0 scored 28 of 38 against the key as first written (saved as `results/before-fixes/r1_first_key`). Reading the ten misses showed that six were faults in the key, not in the answers. Each change is listed here. One more miss came from the test setup (below), and the other three stand.
 
 | Question | Change | Reason |
 |---|---|---|

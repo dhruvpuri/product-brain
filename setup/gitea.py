@@ -112,7 +112,7 @@ def stop(release: str) -> None:
     if inst.pid_file.exists():
         try:
             os.kill(int(inst.pid_file.read_text()), signal.SIGTERM)
-        except ProcessLookupError:
+        except OSError:  # the process is already gone: Windows raises a plain OSError (WinError 87), not ProcessLookupError
             pass
         inst.pid_file.unlink()
     wait_until(inst, up=False)

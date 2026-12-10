@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS fact (
   evidence_id    INTEGER NOT NULL REFERENCES evidence(id),
   confidence     REAL NOT NULL,                 -- rule in brain/vocab.py
   valid_from     TEXT NOT NULL,                 -- first release the fact holds for
-  valid_to       TEXT,                          -- last release it held for; NULL = still true
+  valid_to       TEXT,                          -- release at which it stopped holding (it still answers for earlier releases); NULL = still true
   last_verified  TEXT NOT NULL,                 -- newest release at which it was re-checked
   status         TEXT NOT NULL CHECK (status IN ('active','retired','not_found')),
   origin         TEXT NOT NULL CHECK (origin IN ('build','live','human')),

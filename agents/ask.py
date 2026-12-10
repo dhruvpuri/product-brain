@@ -1,6 +1,6 @@
 # What it does: asks one question to a model session that may only use the brain's commands and the source
 # checkout, and records what happened. "python -m agents.ask "<question>"" prints the path of the run file.
-# Reads: agents/answerer.md, the question. Writes: runs/<time>.json (question, accepted answer, route,
+# Reads: agents/answerer.md, the question. Writes: runs/ask-<time>.json (question, accepted answer, route,
 # turns, tokens, seconds). A session that never gets an answer accepted is recorded as run_status "failed".
 import json
 import re

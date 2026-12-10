@@ -2,7 +2,7 @@
 
 ## Summary
 
-This is a knowledge service for one feature area of one product: issue labels in Gitea, at releases v28.0.0 (R1) and v28.4.0 (R2). It captures five sources into a notebook of evidence and facts, answers questions with evidence a reader can check, tries things in the running application when reading is not enough, moves to a new release without being rebuilt, and keeps what it finds out.
+This is a knowledge service for one feature area of one product: issue labels in Gitea, at releases v28.0.0 (R1) and v28.4.0 (R2). It captures five sources into a notebook of evidence and facts, answers questions with evidence a reader can check, tries things in the running application when reading is not enough, moves to a new release without being rebuilt, and keeps what it finds out. The sections below are numbered 6 to 15 to match the items of the assignment's Part B.
 
 I chose a narrow slice on purpose. Labels are small enough to cover properly (about 110 functions, 40 tests, 20 API operations, 5 screens, one documentation page, 342 tracker issues, and the 12 pull requests merged between the two releases that touch label files) and they changed between the two releases in ways that are visible only by running the product.
 
@@ -46,7 +46,7 @@ The roles:
 | Capture (docs, code, tests, tracker, screens) | Code | The sources at one release | Evidence rows with a hash |
 | Statement writer | Model, no tools | Eight evidence rows at a time | Plain statements, each with a word-for-word quote |
 | Linker | Code | Evidence rows | Links: endpoint to handler, function to test, endpoint to its documentation |
-| Answering agent | Model with tools | The six commands, plus read-only search of the source at both tags | An answer the notebook accepted, and a log of every command it ran |
+| Answering agent | Model with tools | Five of the six commands (`correct` is for a person), plus read-only search of the source at both tags | An answer the notebook accepted, and a log of every command it ran |
 | Test author | Model with tools | Facts from `context` under a budget, plus `try` and `search` | One browser test file that has been run once |
 | Triager | Model with tools | One report's title and body, and the same commands as the answering agent | A verdict with cites |
 | Support check | Model, no tools | The claims of one submitted answer, each beside the text of its cites | For each claim: supported, partly supported or not supported, with a reason |
@@ -223,7 +223,7 @@ Moving to R2 runs the same capture again at the new release and then settles eve
    - *Carried* (its `last_verified` becomes R2): its evidence is unchanged. For code there is one more condition: no captured function that it calls has changed. The code graph supplies the callers of every changed function.
    - *Retired* (`valid_to` = R2): its evidence changed or is gone. It still answers "as of R1".
    - *Held* (left as it was, so it drops out of the current view): unchanged code that calls changed code, and every "looked and found nothing" note.
-   - Facts learned live are settled by replaying their saved script on the new release. Identical observations carry the fact, once ids, addresses and times are masked. When they differ, a model compares the two sets of observations and says whether the behaviour is the same (carry), different (retire) or unclear (hold). A replay that fails holds the fact.
+   - Facts learned live are settled by replaying their saved script on the new release. Identical observations carry the fact, once the throwaway names, the application's address and long time-based numbers are masked. When they differ, a model compares the two sets of observations and says whether the behaviour is the same (carry), different (retire) or unclear (hold). A replay that fails holds the fact.
    - A person's corrections are always carried.
 3. Read again only the rows that are new or changed. Apart from judging replays, this is the only model work.
 4. Add the pull requests merged between the two releases. The git log between the tags, restricted to label files, gives 6 of 179 commits, and the 12 pull requests behind them (each fix and its backport) become tracker evidence.
@@ -239,14 +239,14 @@ Reading the sources again takes about the same time either way, a few minutes, m
 
 ### How I know nothing stale survived
 
-A check script on the R2 notebook: of 549 current facts, none rests on evidence whose counterpart changed or is gone; all 50 retired facts are still returned with `--as-of v28.0.0`; none of them appears in the current view. The second safeguard is the visibility rule itself: a fact is current only if something confirmed it at R2.
+A read-only query on the R2 notebook: of 549 current facts, none rests on evidence whose counterpart changed or is gone; all 50 retired facts are still returned with `--as-of v28.0.0`; none of them appears in the current view. The second safeguard is the visibility rule itself: a fact is current only if something confirmed it at R2.
 
 ### What the numbers hide
 
 - 46 of the 50 retirements come from evidence that changed and 4 from evidence that is gone. The changelog file does not exist at the v28.4.0 tag, but its rows produce no facts, so its disappearance retires nothing.
-- All five screens compared equal, after the application's address, long numbers and relative times are masked. Screens are compared as text, so a change that is only visual would pass unnoticed.
+- All five screens compared equal, with relative times such as "3 minutes ago" masked. Screens are compared as text, so a change that is only visual would pass unnoticed.
 - No fact was held in the clean update. The dependency check looks only at captured functions, so a change deeper in the product that alters label behaviour would be missed.
-- On a notebook that had already answered the R1 questions, 24 saved live checks were replayed: 10 gave identical observations, 8 differed in wording and were judged the same behaviour, and 6 were judged different. Of 108 learned facts, 66 were carried, 33 retired and 9 held, for 17 model calls.
+- On a notebook that had already answered the R1 questions, 24 saved live checks were replayed: 10 gave identical observations, 8 differed in wording and were judged the same behaviour, and 6 were judged different. Of 99 learned facts, 66 were carried and 33 retired, for 17 model calls. Nine other facts were held: five "looked and found nothing" notes and four built facts caught by the rule about callers of changed code.
 - I read the six "different" verdicts. Three are real changes: for example, creating a repository with a label set that does not exist answered 422 on R1 and 500 on R2. One is unclear. Two are wrong, because the page footer with its version and render time was part of the observation. A needless retirement costs a repeat investigation and a wrong carry would serve a stale fact, so the error is in the safe direction.
 
 ## 12. Memory
@@ -279,7 +279,7 @@ I ran the 46 R2 questions on a fresh notebook, then ran them again on the notebo
 
 The second pass is 18% cheaper and 19% faster, and no less correct. 38 is above all three first-pass runs, but identical runs differ by three questions, so I do not claim an accuracy gain. The saving comes from the agent finding an earlier live run of the same check, or a fact an earlier answer stored, and citing it. It is modest because the agent still re-reads code to be sure.
 
-A notebook that had answered the R1 questions and was then updated to R2 scored 34 of 46 at $0.0099 per answer. That is within 4% of a fresh notebook's cost and no more accurate, so what was learned at R1 gave almost no saving after the update. The update had retired or held 42 of its 108 learned facts (section 11). I did not look further into why the remaining 66 helped so little.
+A notebook that had answered the R1 questions and was then updated to R2 scored 34 of 46 at $0.0099 per answer. That is within 4% of a fresh notebook's cost and no more accurate, so what was learned at R1 gave almost no saving after the update. The update had retired 33 of its 99 learned facts (section 11). I did not look further into why the remaining 66 helped so little.
 
 ### How a wrong memory is found and removed
 
@@ -292,17 +292,17 @@ A notebook that had answered the R1 questions and was then updated to R2 scored 
 
 ### How I know an answer is right
 
-There is an answer key, written before the brain could answer anything, by a separate process that never saw the brain's code. Each of the 46 entries has an expected status, an expected answer, a short list of things a correct answer must contain, and the evidence behind them: a file and line at a tag, an issue number, or the exact calls made. 39 of the 46 expected answers were confirmed by running both releases. An answer is correct when its status matches, every required item is present, and nothing in it contradicts the expected answer.
+There is an answer key, written before the brain could answer anything, by a separate process that never saw the brain's code. Each of the 46 entries has an expected status, an expected answer, a short list of things a correct answer must contain, and the evidence behind them: a file and line at a tag, an issue number, or the exact calls made. 40 of the 46 expected answers were confirmed by running both releases. An answer is correct when its status matches, every required item is present, and nothing in it contradicts the expected answer.
 
 Presence and contradiction are judged by a model, one question at a time. I started with the same small model that answers. Scoring one unchanged run twice flipped 3 of 38 verdicts, so I moved the judge to a stronger model. I also read every practice answer and every R1 miss myself.
 
 ### What reading the misses found
 
-The first R1 score was 28 of 38. Six of the ten misses were faults in the key: it demanded details the question had not asked for, or assumed test data the agent had no reason to reproduce, and in one case the expected answer rested on a tracker issue that I had deliberately kept out of the brain. I fixed those six entries and listed each change with its reason in `eval/README.md`. The first score is kept beside the corrected one. One miss exposed a fault in my test setup: live checks shared one organization, so labels left by earlier checks changed later results. Each live check now gets its own organization. After the second set of runs I corrected one more entry (Q18), which demanded a detail the question had not asked for. It is in the same list.
+R1 is scored on 38 of the 46 questions: the seven about what changed between the releases, and one that asks about v28.4.0 by name, cannot be asked of a notebook that knows only R1. The first R1 score was 28 of 38. Six of the ten misses were faults in the key: it demanded details the question had not asked for, or assumed test data the agent had no reason to reproduce, and in one case the expected answer rested on a tracker issue that I had deliberately kept out of the brain. I fixed those six entries and listed each change with its reason in `eval/README.md`. The first score is kept beside the corrected one. One miss exposed a fault in my test setup: live checks shared one organization, so labels left by earlier checks changed later results. Each live check now gets its own organization. After the second set of runs I corrected one more entry (Q18), which demanded a detail the question had not asked for. It is in the same list.
 
 ### If the system ran 100 times on the same question
 
-I ran all 46 questions three times, each run on a fresh copy of the R2 notebook. The totals were 35, 32 and 34.
+I ran all 46 questions three times, each run on a fresh copy of the R2 notebook. The totals were 35, 32 and 34. The 32 includes one question (Q02) that the judge failed to score in two attempts, which counts as wrong.
 
 | Across the three runs | Questions |
 |---|---|
@@ -349,17 +349,17 @@ Each run used the 46 questions at R2 on a fresh copy of the same notebook. The t
 The full runs span 32 to 35 and the switched-off runs score 36, 33 and 34. No switched-off run falls below the full runs, so on answer accuracy this evaluation does not show that any of the three parts earns its place.
 
 - Live investigation. "Only by trying" is 9 of 13 without it, against 12, 10 and 10 with it. That is the expected direction and it is inside the spread. It also shows that my try-only questions were less try-only than I intended: the agent got 9 of them right by reading the handler code and predicting what it does. Its other jobs are not in this table: the test author explores a page with it, and the update replays its saved checks.
-- The graph. Without it the agent took more turns (14.8 against 11.3 to 12.8) and reached the same evidence through text search and code, at the same cost. The graph's other jobs are the lifetime rule that keeps R1 facts out of current answers, the ranked context for the test author, and the update.
+- The graph. Without it the agent took more turns (14.8 against 11.3 to 12.8) and reached the same evidence through text search and code, at the same cost. The switch was not complete: it turns off `facts`, and `context` stayed reachable. All 46 questions tried `facts` and were refused, three then used `context`, and five answers cite a stored fact by number. So this column understates what removing the graph entirely would do. The graph's other jobs are the lifetime rule that keeps R1 facts out of current answers, the ranked context for the test author, and the update.
 - Memory. With memory off, the runner restores a fresh notebook before every question, so nothing learned on one question reaches the next. Accuracy is unchanged. A single pass over 46 different questions has little to reuse, so the direct test is the second pass in section 12, where memory saves 18% of the cost.
 - One row runs against expectation. The questions that join several sources scored 3 or 4 of 7 in the full runs and 5 or 6 in the switched-off runs. Q06 was wrong in all three full runs and right in all three switched-off runs. I have no explanation other than chance.
 
 ### The test author
 
-Given "scoped label", it received the best facts that fit its budget, explored the New Label form with live checks, and wrote a test. The test opens the form, checks its fields and the help text on the Exclusive option, saves `scope/item` and finds it in the label list, and checks that filtering the issue list by a label shows the right issue. The header of the file names the three facts it asserts and their evidence. The test passes against the running application. It used 8,050 output tokens against a budget of 12,000. It is a modest test. It does not check the main rule, that a second exclusive label of the same scope replaces the first.
+Given "scoped label", it received the best facts that fit in 3,000 tokens, explored the New Label form with live checks, and wrote a test. The test opens the form, checks its fields and the help text on the Exclusive option, saves `scope/item` and finds it in the label list, and checks that filtering the issue list by a label shows the right issue. The header of the file names the three facts it asserts and their evidence. The test passes against the running application. It used 8,050 output tokens against a budget of 12,000, and about one cent against a cap of $0.15. It is a modest test. It does not check the main rule, that a second exclusive label of the same scope replaces the first, and one of its two filter assertions is weaker than it reads: it looks for the word "one" anywhere on the page, and the page always contains it.
 
 ### The triager
 
-It was given 14 real reports, title and body only.
+It was given 14 real reports, title and body only. Each report has a budget of 15,000 output tokens and $0.15. In the last attempt none went over: the mean was 6,099 tokens and the largest 14,368. What the triager reads is limited per command (25 facts, 20 search results) and has no total limit.
 
 | Attempt | Correct | What changed |
 |---|---|---|

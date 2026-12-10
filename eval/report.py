@@ -23,6 +23,7 @@ STEPS = (("python -m brain try", "tried it in the app"), ("python -m brain facts
          ("python -m brain search", "text search"), ("python -m brain context", "a topic summary"),
          ("codegraph", "code"), ("git -C sources/gitea", "code"))
 NOT_CHECKED = re.compile(r"Not checked:[^\n]*")
+DROPPED_LINK = re.compile(r"claim (\d+): the link to .* was dropped")
 
 
 def excerpt(text: str) -> str:
@@ -65,12 +66,24 @@ def route_in_words(route: list[dict[str, Any]]) -> str:
     return ", then ".join(seen) or "no lookups"
 
 
-def claims_section(conn: sqlite3.Connection, answer: dict[str, Any]) -> list[str]:
+def dropped_links(run: dict[str, Any]) -> set[int]:
+    """Claim numbers whose "contradicts" link the acceptance check removed; the run file keeps the answer as submitted."""
+    accepted = [check for check in run.get("answer_checks", []) if check["accepted"]]
+    notes = accepted[-1]["notes"] if accepted else []
+    return {int(m[1]) for m in map(DROPPED_LINK.match, notes) if m}
+
+
+def verdict_in_words(run: dict[str, Any]) -> str:
+    return VERDICTS[run["verdict"]].format(n=run["duplicate_of"]) if run["verdict"] else "No verdict"
+
+
+def claims_section(conn: sqlite3.Connection, run: dict[str, Any]) -> list[str]:
+    dropped = dropped_links(run)
     lines = ["", "Evidence:"]
-    for number, claim in enumerate(answer.get("claims", []), 1):
+    for number, claim in enumerate((run["answer"] or {}).get("claims", []), 1):
         lines.append(f"{number}. {claim['text']}")
         lines += [f"   - {describe_cite(conn, c)}" for c in claim["cites"]]
-        if claim.get("contradicts"):
+        if claim.get("contradicts") and number not in dropped:
             lines.append(f"   - Disagrees with: {describe_cite(conn, claim['contradicts'])}")
     return lines
 
@@ -91,13 +104,13 @@ def question_section(conn: sqlite3.Connection, run: dict[str, Any]) -> list[str]
         lines += ["", "What was searched:"] + [f"- {item}" for item in answer["searched"]]
     if answer["status"] == "needs_human":
         lines += ["", f"Question to ask a person: {answer['question_for_human']}"]
-    return lines + claims_section(conn, answer) + tail_section(run)
+    return lines + claims_section(conn, run) + tail_section(run)
 
 
 def triage_section(conn: sqlite3.Connection, run: dict[str, Any], title: str) -> list[str]:
     answer = run["answer"] or {}
     text = str(answer.get("answer", ""))
-    verdict = VERDICTS[run["verdict"]].format(n=run["duplicate_of"]) if run["verdict"] else "No verdict"
+    verdict = verdict_in_words(run)
     reason = text.split(":", 1)[1].strip() if run["verdict"] and ":" in text else text
     not_checked = NOT_CHECKED.search(reason)
     if not_checked:
@@ -107,7 +120,7 @@ def triage_section(conn: sqlite3.Connection, run: dict[str, Any], title: str) ->
         lines += ["", not_checked[0]]
     if run.get("note"):
         lines += ["", f"Note: {run['note']}"]
-    return lines + claims_section(conn, answer) + tail_section(run)
+    return lines + claims_section(conn, run) + tail_section(run)
 
 
 def build(name: str, title: str, triage: bool, bugs: Path, runs: Path = RUNS) -> str:
@@ -116,6 +129,8 @@ def build(name: str, title: str, triage: bool, bugs: Path, runs: Path = RUNS) ->
     if triage:
         titles = {b["number"]: b["title"] for b in json.loads(bugs.read_text(encoding="utf-8"))}
         found = sorted((json.loads(p.read_text(encoding="utf-8")) for p in (runs / name).glob("*.json")), key=lambda r: r["number"])
+        lines += ["| Report | Title | Verdict |", "| --- | --- | --- |"]
+        lines += [f"| #{r['number']} | {titles.get(r['number'], '')} | {verdict_in_words(r)} |" for r in found] + [""]
         for run in found:
             lines += triage_section(conn, run, titles.get(run["number"], ""))
     else:

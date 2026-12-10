@@ -36,7 +36,6 @@ Evidence:
    - evidence 555: tried in the running app, procedure:2, v28.0.0, screenshot work/screens/9a52424fe4.png. Excerpt: "Does a slash name alone make a scoped label? Compare two slash labels without exclusive vs with exclusive on one issue { "non_exclusive_slash_labels_on_issue": [ "scope/alpha", "scope/beta" ], "exclus..."
 3. Adding an exclusive label removes the other labels that share its scope from the issue, and the code skips this when the label has no scope.
    - code: models/issues/issue_label.go, lines 62 to 83, v28.0.0
-   - Disagrees with: fact 150: Adding a scoped label removes other issue labels that share the same exclusive scope. (from code, models/issues/issue_label.go:62-83, v28.0.0. Excerpt: "// Remove all issue labels in the given exclusive scope func RemoveDuplicateExclusiveIssueLabels(ctx context.Context, issue *Issue, label *Label, doer *user_model.User) (err error) { scope := label.Ex...")
 4. The documentation says an issue can only have one exclusive label per scope, which matches the live run where tier/beta replaced tier/alpha.
    - fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 
@@ -52,7 +51,6 @@ Answer: When a label is deleted, it is removed from every issue that carried it,
 Evidence:
 1. Deleting a label removes all issue-label links to it, so the issues lose that label but are not deleted.
    - code: models/issues/label.go, lines 272 to 302, v28.0.0
-   - Disagrees with: fact 246: // DeleteLabel delete a label (from code, models/issues/label.go:272-302, v28.0.0. Excerpt: "// DeleteLabel delete a label func DeleteLabel(ctx context.Context, id, labelID int64) error { l, err := GetLabelByID(ctx, labelID) if err != nil { if IsErrLabelNotExist(err) { return nil } return err...")
 2. Deleting a label also removes the comment entries that recorded the label on issues.
    - code: models/issues/label.go, lines 272 to 302, v28.0.0
 3. In v28.4.0 the same behavior is kept, moved into a shared helper that removes the label, its issue links and its comments.
@@ -160,7 +158,6 @@ Answer: In v28.0.0, when you replace an issue's labels by name with "dup" and bo
 Evidence:
 1. The API looks up the repo label named "dup" and the org label named "dup" and adds both IDs to the replace list, so both end up on the issue.
    - evidence 565: tried in the running app, procedure:6, v28.0.0, screenshot work/screens/c753802f62.png. Excerpt: "Check whether the throwaway repo is owned by the org, and create a repo label and org label both named dup, then replace an issue's labels with the name dup { "repo_owner": "try-42814def", "org_name":..."
-   - Disagrees with: fact 11: swagger:operation PUT /repos/{owner}/{repo}/issues/{index}/labels (from code, routers/api/v1/repo/issue_label.go:198-253, v28.0.0. Excerpt: "// ReplaceIssueLabels replace labels for an issue func ReplaceIssueLabels(ctx *context.APIContext) { // swagger:operation PUT /repos/{owner}/{repo}/issues/{index}/labels issue issueReplaceLabels // --...")
 2. The live run returned status 200 and listed two labels named "dup" (ids 66 and 67) on the issue after PUT labels with ["dup"].
    - evidence 565: tried in the running app, procedure:6, v28.0.0, screenshot work/screens/c753802f62.png. Excerpt: "Check whether the throwaway repo is owned by the org, and create a repo label and org label both named dup, then replace an issue's labels with the name dup { "repo_owner": "try-42814def", "org_name":..."
 3. Name lookup adds the org label only when the repo is owned by an organization; the code gathers repo-label IDs and org-label IDs for the same name.
@@ -255,7 +252,6 @@ Answer: In v28.0.0, deleting the same repository label a second time returns the
 Evidence:
 1. A second DELETE of the same repository label returns HTTP 204 with an empty body, the same as the first delete.
    - evidence 574: tried in the running app, procedure:9, v28.0.0, screenshot work/screens/d0b908b690.png. Excerpt: "Create a repo label, delete it via API twice, record both status codes and whether it is still listed { "create_status": 201, "first_delete_status": 204, "second_delete_status": 204, "second_delete_bo..."
-   - Disagrees with: fact 463: Deleting a label that is already deleted or does not exist completes without error. (from test, models/issues/label_test.go:320-331, v28.0.0. Excerpt: "func TestDeleteLabel(t *testing.T) { assert.NoError(t, unittest.PrepareTestDatabase()) label := unittest.AssertExistsAndLoadBean(t, &issues_model.Label{ID: 1}) assert.NoError(t, issues_model.DeleteLab...")
 2. The label is gone after the first delete (a GET for it returns 404), so the repeated delete has nothing left to remove.
    - evidence 574: tried in the running app, procedure:9, v28.0.0, screenshot work/screens/d0b908b690.png. Excerpt: "Create a repo label, delete it via API twice, record both status codes and whether it is still listed { "create_status": 201, "first_delete_status": 204, "second_delete_status": 204, "second_delete_bo..."
 3. The handler ignores a missing label: the model delete returns no error when the label does not exist, so the API replies 204.
@@ -340,15 +336,12 @@ Answer: Yes. The docs say an issue can hold only one exclusive label per scope, 
 Evidence:
 1. Adding an exclusive label removes other exclusive labels of the same scope only at add time; the removal runs when a label is added, not when a label is edited.
    - code: models/issues/issue_label.go, lines 63 to 83, v28.0.0
-   - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 2. Editing a label's exclusive flag updates only the label row, so issues that already carry two now-exclusive labels of one scope are not changed.
    - code: models/issues/label.go, lines 262 to 269, v28.0.0
 3. In a live check on v28.0.0, two labels named scope/alpha and scope/beta stayed on one issue after both were set to exclusive.
    - evidence 579: tried in the running app, procedure:12, v28.0.0, screenshot work/screens/095a5a4510.png. Excerpt: "Can an issue hold two exclusive labels of the same scope? Add two non-exclusive scope labels to one issue, then make both exclusive via edit and check the issue labels; also check case-differing scope..."
-   - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 4. The documented rule that an issue can only have one label per exclusive scope does not hold for labels that became exclusive after being added.
    - evidence 579: tried in the running app, procedure:12, v28.0.0, screenshot work/screens/095a5a4510.png. Excerpt: "Can an issue hold two exclusive labels of the same scope? Add two non-exclusive scope labels to one issue, then make both exclusive via edit and check the issue labels; also check case-differing scope..."
-   - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 5. Labels Kind/Bug and kind/Feature, both exclusive, were both kept on one issue, so scope names are compared case-sensitively.
    - evidence 579: tried in the running app, procedure:12, v28.0.0, screenshot work/screens/095a5a4510.png. Excerpt: "Can an issue hold two exclusive labels of the same scope? Add two non-exclusive scope labels to one issue, then make both exclusive via edit and check the issue labels; also check case-differing scope..."
 
@@ -365,7 +358,6 @@ Evidence:
 1. The product accepts exclusive on a label whose name has no slash or a slash at either end, on create and on edit (201 and 200). This contradicts the documented naming rule.
    - evidence 582: tried in the running app, procedure:13, v28.0.0, screenshot work/screens/2da0234ca5.png. Excerpt: "Does Gitea refuse to mark a label exclusive when its name has no slash, or has a slash at the end? Create and edit labels via API and record status and stored exclusive flag { "create_exclusive_result..."
    - code: services/forms/repo_form.go, lines 398 to 403, v28.0.0
-   - Disagrees with: fact 70: A scoped label must contain a slash in its name, but not at either end of the name. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 2. Those labels are stored with exclusive set to true, even though their scope is empty because the name is not split on a slash inside it.
    - evidence 582: tried in the running app, procedure:13, v28.0.0, screenshot work/screens/2da0234ca5.png. Excerpt: "Does Gitea refuse to mark a label exclusive when its name has no slash, or has a slash at the end? Create and edit labels via API and record status and stored exclusive flag { "create_exclusive_result..."
    - code: models/issues/label.go, lines 184 to 194, v28.0.0
@@ -437,14 +429,12 @@ Answer: No. The API splits the labels filter at every comma, so "x,y" is searche
 Evidence:
 1. The issue list API splits the labels filter on commas before looking up label names, so a comma inside a label name cannot be matched as one name.
    - code: routers/api/v1/repo/issue.go, lines 340 to 341, v28.0.0
-   - Disagrees with: fact 392: The labels query parameter holds label IDs, separated by commas, used to filter issues. (from code, routers/web/shared/issue/issue_label.go:16-78, v28.0.0. Excerpt: "// PrepareFilterIssueLabels reads the "labels" query parameter, sets `ctx.Data["Labels"]` and `ctx.Data["SelectLabels"]` func PrepareFilterIssueLabels(ctx *context.Context, repoID int64, owner *user_m...")
 2. The global issue search API splits the labels filter on commas and matches issues with any of the resulting names.
    - code: routers/api/v1/repo/issue.go, lines 158 to 165, v28.0.0
 3. In a live run on v28.0.0, a label named "x,y" could be created, but filtering by labels=x,y returned no issue, not even the issue carrying "x,y"; the global search returned the issues with label x and with label y instead.
    - evidence 591: tried in the running app, procedure:16, v28.0.0, screenshot work/screens/dfe1683b76.png. Excerpt: "Check whether a label named x,y can be created and whether the per-repo issue list and global issue search filter by labels=x,y to it, compared with labels x and y { "label_create": [ [ "x,y", 201 ],..."
 4. On v28.0.0 the per-repository issue list with labels=x,y returns only issues that have both x and y, not the any-of match the documentation describes.
    - fact 574: On v28.0.0 the repository issue list returns only issues that have every given label. A live run with two labels returned only the issue carrying both. (from tried in the running app, procedure:1, v28.0.0, screenshot work/screens/b2071ed902.png. Excerpt: "Create two labels and three issues (alpha only, beta only, both). Compare results of per-repo issue list and global search with two labels, and the web label filter with two label IDs. { "label_ids":...")
-   - Disagrees with: fact 99: A repository's issue list can be filtered to issues that have any of the given comma-separated label names. (from documentation, api-reference:GET /repos/{owner}/{repo}/issues, v28.0.0. Excerpt: "GET /repos/{owner}/{repo}/issues Summary: List a repository's issues Parameters: - owner (path, string, required): owner of the repo - repo (path, string, required): name of the repo - state (query, s...")
 
 How it was found: stored facts, then text search, then code, then tried it in the app.
 Cost: $0.010, 12 steps, 47.0 seconds.
@@ -500,7 +490,6 @@ Answer: No. On v28.0.0 a label sent as quoted text such as "58" is treated as a 
 Evidence:
 1. The API reads each entry as a number or a string by its JSON type: a plain number is a label ID, and a quoted value is a label name.
    - code: routers/api/v1/repo/issue_label.go, lines 333 to 336, v28.0.0
-   - Disagrees with: fact 505: Adding labels to an issue by label ID through the API returns a 200 response and attaches the label to the issue. (from test, tests/integration/api_issue_label_test.go:92-112, v28.0.0. Excerpt: "func TestAPIAddIssueLabels(t *testing.T) { assert.NoError(t, unittest.LoadFixtures()) repo := unittest.AssertExistsAndLoadBean(t, &repo_model.Repository{ID: 1}) issue := unittest.AssertExistsAndLoadBe...")
 2. In the live run, adding the quoted ID of label "alpha" returned 200 and left the issue with no labels, while the plain number attached alpha.
    - evidence 600: tried in the running app, procedure:20, v28.0.0, screenshot work/screens/a5c656b65c.png. Excerpt: "Does adding a label by the quoted text of its ID (e.g. "58") attach the label with that ID, or look up a label by that name? Compare string vs number. { "alpha_status": 201, "alpha_id": 96, "issue_num..."
 3. The request body field accepts a mixed list of numbers and strings, so the type of each entry decides the behaviour.
@@ -560,13 +549,10 @@ Answer: No. In the running app (v28.0.0), a label name with spaces at the start 
 Evidence:
 1. In a live run on v28.0.0, POST to the repository labels API with names "  lead", "trail  " and "  both  " returned 201, and the listed names still had the leading and trailing spaces.
    - evidence 603: tried in the running app, procedure:21, v28.0.0, screenshot work/screens/85c88da6a5.png. Excerpt: "Create labels via API with leading and trailing spaces in the name; record the status and the stored name { "create_results": [ [ "' lead'", 201, "' lead'" ], [ "'trail '", 201, "'trail '" ], [ "' bot..."
-   - Disagrees with: fact 15: swagger:operation POST /repos/{owner}/{repo}/labels (from code, routers/api/v1/repo/label.go:116-170, v28.0.0. Excerpt: "// CreateLabel create a label for a repository func CreateLabel(ctx *context.APIContext) { // swagger:operation POST /repos/{owner}/{repo}/labels issue issueCreateLabel // --- // summary: Create a lab...")
 2. The repository label create handler passes the submitted name straight into the new label without any trimming.
    - code: routers/api/v1/repo/label.go, lines 116 to 170, v28.0.0
-   - Disagrees with: fact 15: swagger:operation POST /repos/{owner}/{repo}/labels (from code, routers/api/v1/repo/label.go:116-170, v28.0.0. Excerpt: "// CreateLabel create a label for a repository func CreateLabel(ctx *context.APIContext) { // swagger:operation POST /repos/{owner}/{repo}/labels issue issueCreateLabel // --- // summary: Create a lab...")
 3. The organization label create handler also passes the name without trimming; its only trim is on the colour value.
    - code: routers/api/v1/org/label.go, lines 63 to 111, v28.0.0
-   - Disagrees with: fact 4: swagger:operation POST /orgs/{org}/labels (from code, routers/api/v1/org/label.go:63-111, v28.0.0. Excerpt: "// CreateLabel create a label for a repository func CreateLabel(ctx *context.APIContext) { // swagger:operation POST /orgs/{org}/labels organization orgCreateLabel // --- // summary: Create a label fo...")
 
 How it was found: stored facts, then text search, then code, then tried it in the app.
 Cost: $0.010, 15 steps, 41.1 seconds.

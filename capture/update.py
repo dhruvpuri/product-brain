@@ -51,7 +51,8 @@ def changed_functions(code_pairs: dict[str, Any]) -> set[tuple[str, str]]:
 
 def judge_behaviour(conn: sqlite3.Connection, release: str, old: str, new: str, ask: Callable[..., dict[str, Any]]) -> str:
     """One no-tools session says whether two differing observation sets show the same behaviour: "same", "different"
-    or "unsure" (also when the session fails or answers unreadably). Its cost is counted with the update's model work."""
+    or "unsure" (also when the session fails or answers unreadably). Its cost is counted with the update's model work,
+    only when the reply was readable."""
     message = json.dumps({"intent": old.partition("\n")[0], "before": old[:BEHAVIOUR_CHARS], "after": new[:BEHAVIOUR_CHARS]})
     try:
         result = ask(BEHAVIOUR_PROMPT.read_text(encoding="utf-8"), message)

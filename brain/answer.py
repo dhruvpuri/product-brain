@@ -5,7 +5,8 @@
 # is reported as "support check unavailable" and the answer accepted.
 # Writes: for an accepted answer, code excerpts as code evidence and one fact per claim resting on live or
 # code evidence (origin "live": learned while answering); for an accepted
-# "unknown", the searched list as search evidence and a not_found fact.
+# "unknown", the searched list as search evidence and a not_found fact. The claims of a "needs_human" answer are
+# not stored.
 # A claim may carry "contradicts": "fact:ID"; its saved fact then points at that fact (conflicts_with) and both
 # stay. A claim whose cites reach two or more different sources gets vocab.AGREEMENT_BONUS extra confidence.
 import hashlib

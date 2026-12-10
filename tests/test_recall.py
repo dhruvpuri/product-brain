@@ -35,13 +35,14 @@ class RecallTest(unittest.TestCase):
         self.assertEqual(self.statements(R2), ["label filter: filter matches all labels"])
 
     def test_a_held_fact_is_not_current_and_not_visible_as_of_the_current_release(self) -> None:
-        held = self.add(R1, "filter held for checking")
+        self.add(R1, "filter held for checking")
         carried = self.add(R1, "filter carried forward")
         self.conn.execute("UPDATE fact SET last_verified = ? WHERE id = ?", (R2, carried))
         self.assertEqual(self.statements(), ["label filter: filter carried forward"])
         self.assertEqual(self.statements(R2), ["label filter: filter carried forward"])
         self.assertEqual(len(self.statements(R1)), 2)
-        self.assertIsNotNone(held)
+        self.assertNotIn("label filter: filter held for checking", self.statements())
+        self.assertNotIn("label filter: filter held for checking", self.statements(R2))
 
     def test_graph_off_refuses_facts(self) -> None:
         with mock.patch.dict(os.environ, {"BRAIN_OFF": "graph"}), self.assertRaises(switches.Refused):

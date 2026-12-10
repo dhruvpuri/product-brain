@@ -2,7 +2,7 @@
 # stores each as a fact (feature "says" statement) plus one link fact (the row's node part_of the feature).
 # Reads: those evidence rows at the release, agents/extractor.md. Writes: facts; and meta, which marks each
 # finished row (facts_done:<release>:<id>, so a rerun skips it) and counts calls, tokens, seconds and refused
-# quotes per release (facts_calls, facts_tokens, facts_seconds, facts_refused:<release>).
+# quotes and failed batches per release (facts_calls, facts_tokens, facts_seconds, facts_refused, facts_failed_calls:<release>).
 # Issue rows and changelog rows are not used here: they stay searchable evidence only (the changelog describes
 # history, and a release may not carry the file).
 import json

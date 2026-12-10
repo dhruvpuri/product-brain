@@ -36,19 +36,14 @@ Answer: A label becomes scoped when its Exclusive option is turned on, and its s
 Evidence:
 1. A label only gets a scope when its Exclusive flag is set; the name's slash is ignored otherwise.
    - code: models/issues/label.go, lines 185 to 194, v28.4.0
-   - Disagrees with: fact 72: The scope of a label is determined by the last slash in its name. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 2. The scope is the part before the last slash, and it is empty if the name has no slash or an empty part on either side.
    - code: models/issues/label.go, lines 185 to 194, v28.4.0
-   - Disagrees with: fact 228: The scope of a label is the part of its name before the last slash, and it is empty when the name has no slash or an empty part on either side. (from code, models/issues/label.go:184-194, v28.0.0. Excerpt: "// ExclusiveScope returns scope substring of label name, or empty string if none exists func (l *Label) ExclusiveScope() string { if !l.Exclusive { return "" } scope, name, found := strings.CutLast(l....")
 3. The Exclusive flag is read from the label form and saved on the label.
    - code: routers/web/repo/issue_label.go, lines 112 to 113, v28.4.0
-   - Disagrees with: fact 133: The New Label form includes fields for Name, Exclusive, Description and Color, with Save and Cancel buttons. (from screen, /labs-org/shop/labels#new-label-form, v28.0.0, screenshot evidence/screens/v28.0.0/new-label-form.png. Excerpt: "labs-org / shop Watching 1 Star 0 Code Issues 3 Packages Projects Wiki Settings Labels Milestones New Label 6 labels Sort A 2 open issues/pull requests Edit Delete B 2 open issues/pull requests Edit D...")
 4. When an exclusive label is added to an issue, other labels in the same scope are removed from that issue.
    - code: models/issues/issue_label.go, lines 62 to 83, v28.4.0
-   - Disagrees with: fact 473: Adding an exclusive label removes the other exclusive label already on the issue. (from test, models/issues/label_test.go:365-391, v28.0.0. Excerpt: "func TestNewIssueExclusiveLabel(t *testing.T) { assert.NoError(t, unittest.PrepareTestDatabase()) issue := unittest.AssertExistsAndLoadBean(t, &issues_model.Issue{ID: 18}) doer := unittest.AssertExist...")
 5. The same scope and exclusive behaviour is present in v28.0.0, so a slash without the Exclusive flag does not scope a label there either.
    - code: models/issues/label.go, lines 185 to 194, v28.0.0
-   - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 
 How it was found: stored facts, then code.
 Cost: $0.005, 7 steps, 29.4 seconds.
@@ -81,13 +76,10 @@ Answer: When you create a repository, the Issue Labels dropdown offers two ready
 Evidence:
 1. The create-repository form offers an Issue Labels dropdown listing the Default and Advanced label sets.
    - evidence 1098: tried in the running app, procedure:2, v28.4.0, screenshot work/screens/0da298b4d8.png. Excerpt: "List the ready-made label templates via API and read the create-repo page Issue Labels dropdown { "list_status": 200, "list_body": "[\"Advanced\",\"Default\"]", "status_Default": 200, "labels_Default"..."
-   - Disagrees with: fact 68: When creating a repository, the Issue Labels option can create a set of predefined labels configured on the instance. (from documentation, docs.gitea.com/usage/issues-prs/labels#creating-labels, v28.0.0. Excerpt: "## Creating Labels For repositories, labels can be created by going to `Issues` and clicking on `Labels`. For organizations, you can define organization-wide labels that are shared with all organizati...")
 2. The Default label set contains seven labels: bug, duplicate, enhancement, help wanted, invalid, question and wontfix.
    - evidence 1098: tried in the running app, procedure:2, v28.4.0, screenshot work/screens/0da298b4d8.png. Excerpt: "List the ready-made label templates via API and read the create-repo page Issue Labels dropdown { "list_status": 200, "list_body": "[\"Advanced\",\"Default\"]", "status_Default": 200, "labels_Default"..."
-   - Disagrees with: fact 312: The Default label template includes seven labels: bug, duplicate, enhancement, help wanted, invalid, question and wontfix. (from code, options/label/Default:1-7, v28.0.0. Excerpt: "#ee0701 bug ; Something is not working #cccccc duplicate ; This issue or pull request already exists #84b6eb enhancement ; New feature #128a0c help wanted ; Need some help #e6e6e6 invalid ; Something...")
 3. The Advanced label set contains 18 labels, including Kind/Bug, Compat/Breaking, Status/Blocked and Priority/Critical.
    - evidence 1098: tried in the running app, procedure:2, v28.4.0, screenshot work/screens/0da298b4d8.png. Excerpt: "List the ready-made label templates via API and read the create-repo page Issue Labels dropdown { "list_status": 200, "list_body": "[\"Advanced\",\"Default\"]", "status_Default": 200, "labels_Default"..."
-   - Disagrees with: fact 308: The Advanced label template includes Kind, Compat, Reviewed, Status and Priority labels, such as Kind/Bug and Priority/Critical. (from code, options/label/Advanced.yaml:1-81, v28.0.0. Excerpt: "labels: - name: "Kind/Bug" color: ee0701 description: Something is not working - name: "Kind/Feature" color: 0288d1 description: New functionality - name: "Kind/Enhancement" color: 84b6eb description:...")
 4. In the Advanced set, the Reviewed, Status and Priority labels are exclusive, so only one label from each group can be applied at a time.
    - fact 309: In the Advanced template, the Reviewed, Status and Priority labels are marked exclusive, so only one label from each of those groups can apply at a time. (from code, options/label/Advanced.yaml:1-81, v28.0.0. Excerpt: "labels: - name: "Kind/Bug" color: ee0701 description: Something is not working - name: "Kind/Feature" color: 0288d1 description: New functionality - name: "Kind/Enhancement" color: 84b6eb description:...")
    - code: options/label/Advanced.yaml, lines 1 to 81, v28.4.0
@@ -108,7 +100,6 @@ Evidence:
    - code: routers/api/v1/repo/issue_label.go, lines 304 to 370, v28.4.0
 2. Adding an organization label by name works only when the repository's owner is an organization, because the handler looks up organization labels by name only in that case.
    - code: routers/api/v1/repo/issue_label.go, lines 304 to 370, v28.4.0
-   - Disagrees with: fact 154: A label is not added to an issue when the label belongs to a different repository and a different organization than the issue's repository owner. (from code, models/issues/issue_label.go:85-113, v28.0.0. Excerpt: "// NewIssueLabel creates a new issue-label relation. func NewIssueLabel(ctx context.Context, issue *Issue, label *Label, doer *user_model.User) (err error) { if HasIssueLabel(ctx, issue.ID, label.ID)...")
 3. Passing the label's numeric ID also attaches the label to the issue.
    - fact 505: Adding labels to an issue by label ID through the API returns a 200 response and attaches the label to the issue. (from test, tests/integration/api_issue_label_test.go:92-112, v28.0.0. Excerpt: "func TestAPIAddIssueLabels(t *testing.T) { assert.NoError(t, unittest.LoadFixtures()) repo := unittest.AssertExistsAndLoadBean(t, &repo_model.Repository{ID: 1}) issue := unittest.AssertExistsAndLoadBe...")
    - evidence 1099: tried in the running app, procedure:3, v28.4.0, screenshot work/screens/618428e85b.png. Excerpt: "Add an org-wide label to an issue by its name and by its id through the API, check the response { "create_org_label_status": 201, "org_label_id": 186, "create_issue_status": 201, "add_by_name_status":..."
@@ -127,16 +118,12 @@ Answer: A label accepts a hex colour code, with or without a leading #, written 
 Evidence:
 1. A colour is accepted as 3 or 6 hex digits, with or without a leading #, and is case-insensitive.
    - code: modules/label/label.go, lines 28 to 51, v28.4.0
-   - Disagrees with: fact 293: A label color is normalized to a 6-character hex code. (from code, modules/label/label.go:28-51, v28.0.0. Excerpt: "// NormalizeColor normalizes a color string to a 6-character hex code func NormalizeColor(color string) (string, error) { // normalize case color = strings.TrimSpace(strings.ToLower(color)) // add lea...")
 2. A 3-digit colour is expanded to 6 digits, so the stored value is always a lowercase #rrggbb code.
    - code: modules/label/label.go, lines 28 to 51, v28.4.0
-   - Disagrees with: fact 294: A 3-character shorthand color is expanded to a 6-character hex code. (from code, modules/label/label.go:28-51, v28.0.0. Excerpt: "// NormalizeColor normalizes a color string to a 6-character hex code func NormalizeColor(color string) (string, error) { // normalize case color = strings.TrimSpace(strings.ToLower(color)) // add lea...")
 3. An empty, wrong-length or non-hex colour is rejected with an invalid colour error and the label is not stored.
    - code: modules/label/label.go, lines 28 to 51, v28.4.0
-   - Disagrees with: fact 426: Creating a label with an empty color, or a color that is not a valid hex value, returns an error and the label is not stored. (from test, models/issues/label_test.go:98-119, v28.0.0. Excerpt: "func TestNewLabels(t *testing.T) { assert.NoError(t, unittest.PrepareTestDatabase()) labels := []*issues_model.Label{ {RepoID: 2, Name: "labelName2", Color: "#123456"}, {RepoID: 3, Name: "labelName3",...")
 4. The same colour check exists in v28.0.0, so the accepted values did not change between the two releases.
    - code: modules/label/label.go, lines 28 to 51, v28.0.0
-   - Disagrees with: fact 295: An invalid label color is rejected with an invalid color error. (from code, modules/label/label.go:28-51, v28.0.0. Excerpt: "// NormalizeColor normalizes a color string to a 6-character hex code func NormalizeColor(color string) (string, error) { // normalize case color = strings.TrimSpace(strings.ToLower(color)) // add lea...")
 
 How it was found: stored facts, then text search, then code.
 Cost: $0.004, 5 steps, 28.0 seconds.
@@ -189,12 +176,10 @@ Answer: Yes. In v28.0.0 the issue label endpoints (add, replace, remove one, cle
 Evidence:
 1. The add, replace, remove-one and clear-all label API routes for issues are registered without the archived-repository guard that other write routes use.
    - code: routers/api/v1/api.go, lines 1688 to 1694, v28.0.0
-   - Disagrees with: fact 9: swagger:operation POST /repos/{owner}/{repo}/issues/{index}/labels (from code, routers/api/v1/repo/issue_label.go:68-124, v28.0.0. Excerpt: "// AddIssueLabels add labels for an issue func AddIssueLabels(ctx *context.APIContext) { // swagger:operation POST /repos/{owner}/{repo}/issues/{index}/labels issue issueAddLabel // --- // summary: Ad...")
 2. The shared archived-repository guard for the API returns HTTP 423 "repo is archived" and is applied to many write routes such as branches, comments and assignees, but not to the issue label routes.
    - code: routers/api/v1/api.go, lines 876 to 880, v28.0.0
 3. The label handlers check only that the caller has write permission on issues or pull requests, not whether the repository is archived.
    - code: routers/api/v1/repo/issue_label.go, lines 310 to 323, v28.0.0
-   - Disagrees with: fact 11: swagger:operation PUT /repos/{owner}/{repo}/issues/{index}/labels (from code, routers/api/v1/repo/issue_label.go:198-253, v28.0.0. Excerpt: "// ReplaceIssueLabels replace labels for an issue func ReplaceIssueLabels(ctx *context.APIContext) { // swagger:operation PUT /repos/{owner}/{repo}/issues/{index}/labels issue issueReplaceLabels // --...")
 4. The web-only archived check (RepoMustNotBeArchived) is a separate web middleware and is not used by the API label routes.
    - code: services/context/repo.go, lines 136 to 141, v28.0.0
 
@@ -350,7 +335,6 @@ Evidence:
    - code: routers/api/v1/repo/label.go, lines 271 to 276, v28.4.0
 4. On v28.0.0 the same address calls a shared delete that returns early, without removing anything, when the label's organization ID does not match the repository ID, so the organization label is kept and the answer is also no.
    - code: models/issues/label.go, lines 283 to 285, v28.0.0
-   - Disagrees with: fact 638: Calling the repository label-delete address with an organization label's id returns 204 (success) and does nothing to the label. (from code, routers/api/v1/repo/label.go:271-276, v28.0.0. Excerpt: "if err := issues_model.DeleteLabel(ctx, ctx.Repo.Repository.ID, ctx.PathParamInt64("id")); err != nil { ctx.APIErrorInternal(err) return } ctx.Status(http.StatusNoContent)")
 5. On v28.0.0 that early-return check compares the organization ID with the repository ID, so if the two numbers happened to be equal the organization label would be deleted. This is from reading the code only and I did not run it.
    - code: models/issues/label.go, lines 283 to 285, v28.0.0
 
@@ -473,10 +457,8 @@ Answer: No, not on v28.4.0. The repository issue list API only looks up label na
 Evidence:
 1. Filtering GET /repos/{owner}/{repo}/issues by an organization label name returns all issues, so the filter does nothing, on v28.4.0.
    - evidence 1148: tried in the running app, procedure:18, v28.4.0, screenshot work/screens/62e429a5f9.png. Excerpt: "Org label: create org label, make a repo in the org, add org label to an issue, then filter GET /repos/{owner}/{repo}/issues by the org label name and record results { "create_org_label_status": 201,..."
-   - Disagrees with: fact 136: The organization Labels settings page says labels added there can be used on issues for all repositories under the organization. (from screen, /org/labs-org/settings/labels#org-labels, v28.0.0, screenshot evidence/screens/v28.0.0/org-labels.png. Excerpt: "labs-org Follow Repositories 2 Projects Packages Members 1 Teams 1 Worktime Settings Settings Organization Webhooks Labels Applications Blocked users Packages Actions Audit Log Add labels which can be...")
 2. The API resolves the labels parameter only against labels whose repo_id matches the repository, so an organization label (which is not tied to a repo) is never matched.
    - code: models/issues/label.go, lines 374 to 382, v28.4.0
-   - Disagrees with: fact 136: The organization Labels settings page says labels added there can be used on issues for all repositories under the organization. (from screen, /org/labs-org/settings/labels#org-labels, v28.0.0, screenshot evidence/screens/v28.0.0/org-labels.png. Excerpt: "labs-org Follow Repositories 2 Projects Packages Members 1 Teams 1 Worktime Settings Settings Organization Webhooks Labels Applications Blocked users Packages Actions Audit Log Add labels which can be...")
 3. The labels parameter is turned into label IDs in the issue list handler, and an unmatched name adds no filter condition, so nothing is filtered out.
    - code: routers/api/v1/repo/issue.go, lines 339 to 342, v28.4.0
 4. Control: filtering by a repository label in the same organization repo returned only the issue carrying that label.
@@ -494,7 +476,6 @@ Answer: Yes. The one-per-scope rule is only enforced when a label is added to an
 Evidence:
 1. The docs say an issue can only have one label per exclusive scope.
    - fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
-   - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
 2. On v28.4.0, two labels in the same scope both stayed on an issue after both were set to Exclusive, so the issue ended up with two exclusive labels in one scope.
    - evidence 1152: tried in the running app, procedure:20, v28.4.0, screenshot work/screens/b3296e2e3d.png. Excerpt: "Check whether two labels with the same scope, both made exclusive after being added to an issue, stay on that issue { "create_a_status": 201, "create_b_status": 201, "create_issue_status": 201, "add_s..."
    - Disagrees with: fact 71: If scoped labels with the same scope have the Exclusive option set, an issue can only have one of them assigned. (from documentation, docs.gitea.com/usage/issues-prs/labels#scoped-labels, v28.0.0. Excerpt: "## Scoped Labels Scoped labels are used to ensure at most a single label with the same scope is assigned to an issue or pull request. For example, if labels `kind/bug` and `kind/enhancement` have the...")
@@ -544,7 +525,6 @@ Evidence:
    - code: models/issues/label.go, lines 282 to 298, v28.4.0
 3. The API reference says deleting a label answers 404 when the label is not found, which the app does not do for an already-deleted label.
    - evidence 573: documentation, api-reference:DELETE /repos/{owner}/{repo}/labels/{id}, v28.4.0. Excerpt: "DELETE /repos/{owner}/{repo}/labels/{id} Summary: Delete a label Parameters: - owner (path, string, required): owner of the repo - repo (path, string, required): name of the repo - id (path, integer,..."
-   - Disagrees with: fact 62: DELETE /repos/{owner}/{repo}/labels/{id} (from documentation, api-reference:DELETE /repos/{owner}/{repo}/labels/{id}, v28.0.0. Excerpt: "DELETE /repos/{owner}/{repo}/labels/{id} Summary: Delete a label Parameters: - owner (path, string, required): owner of the repo - repo (path, string, required): name of the repo - id (path, integer,...")
 
 How it was found: stored facts, then text search, then code.
 Cost: $0.010, 10 steps, 33.5 seconds.
@@ -606,7 +586,6 @@ Evidence:
    - evidence 1166: tried in the running app, procedure:25, v28.4.0, screenshot work/screens/8f7f9d7a81.png. Excerpt: "In a fresh repo: label x,y on one issue, leave a second issue unlabeled; filter by labels=x,y and by labels=x; record titles returned { "create_status": 201, "add_status": 200, "issue2_status": 201, "..."
 3. The documented behaviour is that the filter returns issues having any of the comma-separated label names, which the app does not do for a comma inside a label name.
    - fact 99: A repository's issue list can be filtered to issues that have any of the given comma-separated label names. (from documentation, api-reference:GET /repos/{owner}/{repo}/issues, v28.0.0. Excerpt: "GET /repos/{owner}/{repo}/issues Summary: List a repository's issues Parameters: - owner (path, string, required): owner of the repo - repo (path, string, required): name of the repo - state (query, s...")
-   - Disagrees with: fact 99: A repository's issue list can be filtered to issues that have any of the given comma-separated label names. (from documentation, api-reference:GET /repos/{owner}/{repo}/issues, v28.0.0. Excerpt: "GET /repos/{owner}/{repo}/issues Summary: List a repository's issues Parameters: - owner (path, string, required): owner of the repo - repo (path, string, required): name of the repo - state (query, s...")
 4. The same comma split of the labels value exists in the v28.0.0 code, so the behaviour is not new in v28.4.0.
    - code: routers/api/v1/repo/issue.go, lines 340 to 341, v28.0.0
 
@@ -660,12 +639,10 @@ Answer: No. A label number sent in quotes, like "58", is read as a label name, n
 Evidence:
 1. A quoted number such as "302" is read as a label name, not as a label ID, when labels are added to an issue.
    - code: routers/api/v1/repo/issue_label.go, lines 304 to 370, v28.4.0
-   - Disagrees with: fact 617: The add-labels API accepts a list of label names, so you do not need the number. (from tried in the running app, procedure:3, v28.4.0, screenshot work/screens/618428e85b.png. Excerpt: "Add an org-wide label to an issue by its name and by its id through the API, check the response { "create_org_label_status": 201, "org_label_id": 186, "create_issue_status": 201, "add_by_name_status":...")
 2. The label-list option documents that a list of integers means label IDs and a list of strings means label names.
    - code: modules/structs/issue_label.go, lines 57 to 62, v28.4.0
 3. On v28.4.0 a quoted label ID returned status 200 with an empty label list and attached nothing, while the same ID sent as a plain number attached the label.
    - evidence 1173: tried in the running app, procedure:28, v28.4.0, screenshot work/screens/458b4b7b4f.png. Excerpt: "Add labels to an issue with quoted label IDs versus numeric IDs; check whether a quoted number is read as an ID or as a label name { "create_name58_status": 201, "create_target_status": 201, "target_l..."
-   - Disagrees with: fact 505: Adding labels to an issue by label ID through the API returns a 200 response and attaches the label to the issue. (from test, tests/integration/api_issue_label_test.go:92-112, v28.0.0. Excerpt: "func TestAPIAddIssueLabels(t *testing.T) { assert.NoError(t, unittest.LoadFixtures()) repo := unittest.AssertExistsAndLoadBean(t, &repo_model.Repository{ID: 1}) issue := unittest.AssertExistsAndLoadBe...")
 4. The v28.0.0 code treats a quoted number the same way, as a label name.
    - code: routers/api/v1/repo/issue_label.go, lines 330 to 339, v28.0.0
 
@@ -720,7 +697,6 @@ Answer: No. When a label is created through the repository labels API on the cur
 Evidence:
 1. On v28.4.0 the create-label API stores the name exactly as sent, so leading and trailing spaces are not removed.
    - evidence 1179: tried in the running app, procedure:30, v28.4.0, screenshot work/screens/06e81d0f8c.png. Excerpt: "Create labels via API with leading, trailing and both leading and trailing spaces in the name; record the returned name and status and the label list { "create_results": [ [ " lead1", 201, "{\"id\":31..."
-   - Disagrees with: fact 697: The API splits the labels text only on commas and does not trim each name, so " b" is looked up as a label name and nothing is found. (from code, models/issues/label.go:374-383, v28.4.0. Excerpt: "func GetLabelIDsInRepoByNames(ctx context.Context, repoID int64, labelNames []string) ([]int64, error) { labelIDs := make([]int64, 0, len(labelNames)) return labelIDs, db.GetEngine(ctx).Table("label")...")
 2. The create handler copies the submitted name into the new label with no trimming step.
    - code: routers/api/v1/repo/label.go, lines 157 to 164, v28.4.0
 3. The create request's name field only requires a value and does not trim it.
@@ -738,10 +714,8 @@ Answer: No. The repository issue list filter reads its labels value as label nam
 Evidence:
 1. The repository issue list API reads the labels value as label names and looks them up by name, so a label number is not matched as an ID.
    - code: routers/api/v1/repo/issue.go, lines 339 to 342, v28.4.0
-   - Disagrees with: fact 679: The labels parameter is turned into label IDs in the issue list handler, and an unmatched name adds no filter condition, so nothing is filtered out. (from code, routers/api/v1/repo/issue.go:339-342, v28.4.0. Excerpt: "var labelIDs []int64 if labelsParam := ctx.FormTrim("labels"); labelsParam != "" { labelIDs, err = issues_model.GetLabelIDsInRepoByNames(ctx, ctx.Repo.Repository.ID, strings.Split(labelsParam, ",")) i...")
 2. The name lookup only finds labels whose name equals the text given, so a number matches nothing and the filter adds no condition.
    - code: models/issues/label.go, lines 374 to 383, v28.4.0
-   - Disagrees with: fact 697: The API splits the labels text only on commas and does not trim each name, so " b" is looked up as a label name and nothing is found. (from code, models/issues/label.go:374-383, v28.4.0. Excerpt: "func GetLabelIDsInRepoByNames(ctx context.Context, repoID int64, labelNames []string) ([]int64, error) { labelIDs := make([]int64, 0, len(labelNames)) return labelIDs, db.GetEngine(ctx).Table("label")...")
 3. In a live run on v28.4.0, filtering by label number 322 returned both the labeled and the unlabeled issue, while filtering by its name returned only the labeled issue.
    - evidence 1182: tried in the running app, procedure:31, v28.4.0, screenshot work/screens/2f31f53e0c.png. Excerpt: "Filter a repo's issue list by label ID (numeric) and by label name via the API, record which issues come back { "create_label_status": 201, "add_by_id_status": 200, "label_id": 322, "filter_by_id_stat..."
 4. The documentation describes the labels parameter as a comma-separated list of label names, which matches the observed behaviour.
@@ -906,7 +880,6 @@ Evidence:
    - code: routers/web/repo/issue_label.go, lines 103 to 122, v28.4.0
 5. The v28.0.0 code uses the same insert-only create function and the same label record, so duplicates were also not rejected in R1 by code reading; this was not run live.
    - code: models/issues/label.go, lines 233 to 241, v28.0.0
-   - Disagrees with: fact 625: In v28.4.0 the app accepted creating a repository label, an organization label with the same name, and a second repository label with that name (all returned 201). (from tried in the running app, procedure:4, v28.4.0, screenshot work/screens/b57d2ef2aa.png. Excerpt: "Create a repo label and an org label with the same name, then try a second repo label with the same name, and record statuses and lists { "repo_label_status": 201, "repo_dup_status": 201, "org_label_s...")
 
 How it was found: stored facts, then text search, then code, then tried it in the app.
 Cost: $0.015, 19 steps, 63.4 seconds.

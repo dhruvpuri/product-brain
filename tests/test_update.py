@@ -72,7 +72,7 @@ class DecideTest(unittest.TestCase):
             pairing.decide(fact(origin="live"), self.old, self.same, set())
 
 
-class MaskingTest2(unittest.TestCase):
+class ObservationComparisonTest(unittest.TestCase):
     def test_app_address_and_long_digit_runs_are_masked_but_ids_are_not(self) -> None:
         a = "http://127.0.0.1:3201/o/try-0123abcd/labels name lbl1796384118 id 42"
         b = "http://127.0.0.1:3202/o/try-ffffffff/labels name lbl1796999999 id 42"

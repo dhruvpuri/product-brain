@@ -1,5 +1,8 @@
 # Tests for the pure parts of capture/: text splitters, issue helpers and the link rules. No network.
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from brain import db
 from capture import api_reference, changelog, code, docs, gofuncs, issues, links
@@ -67,6 +70,19 @@ class IssueHelperTest(unittest.TestCase):
         self.assertTrue(issues.mentions("see #30226 for more", [30226]))
         self.assertFalse(issues.mentions("see #302267", [30226]))
         self.assertEqual(issues.pr_numbers(["Fix labels (#123)", "no number"]), [123])
+
+    def test_held_out_issues_and_anything_mentioning_them_never_reach_the_notebook(self) -> None:
+        item = lambda number, title, body="": {"number": number, "title": title, "body": body, "state": "open", "labels": []}
+        chosen = [("title", item(11, "held out")), ("title", item(12, "clean", "see #11")), ("bug", item(13, "keep")),
+                  ("bug", item(13, "keep")), ("git-log", item(14, "pull", "fine"))]
+        with tempfile.TemporaryDirectory() as folder:
+            heldout = Path(folder) / "heldout.json"
+            heldout.write_text("[11]")
+            conn = db.connect(":memory:")
+            with mock.patch.object(issues, "HELDOUT_FILE", heldout), mock.patch.object(issues, "selection", return_value=chosen), \
+                    mock.patch.object(issues, "trusted_comments", return_value=[]):
+                self.assertEqual(issues.capture(conn, "v28.0.0"), 2)
+        self.assertEqual(sorted(r["locator"] for r in db.list_evidence(conn, "issue", "v28.0.0")), ["#13", "#14"])
 
     def test_item_text_is_trimmed(self) -> None:
         item = {"number": 5, "title": "t", "state": "open", "labels": [{"name": "a"}], "body": "x" * 9000}

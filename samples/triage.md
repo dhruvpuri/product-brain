@@ -1,5 +1,22 @@
 # Bug report triage, release v28.4.0
 
+| Report | Title | Verdict |
+| --- | --- | --- |
+| #16846 | Changing labels/milestones during editing issue resets text | Duplicate of #8342 |
+| #23545 | Opening and Closing the Labels Selector reloads the page | Duplicate of #4190 |
+| #30226 | New Label button align left but it should be right. | Expected behaviour |
+| #32904 | PUT Request to Update Issue Labels Clears All Labels Instead of Replacing With The New One | Expected behaviour |
+| #33444 | Pressing Enter does not select highlighted Issue Label | Regression |
+| #33509 | ListIssues API labels parameter does AND instead of OR | Duplicate of #31119 |
+| #34011 | Archived labels visual bug returned | Regression |
+| #34300 | Label enter-to-add behavior broken when filtering in 1.23.7 | Regression |
+| #34548 | The total number of PRs in the repositorie's PR label column is incorrect | Expected behaviour |
+| #34913 | `No Label` filter doesn't work on Repository Issue Page | Expected behaviour |
+| #35400 | Scoped Labels not resolving correctly | Expected behaviour |
+| #35740 | Exclusive Label SortOrder Not Respected in Pull Requests | Expected behaviour |
+| #37192 | When creating a Issue label, should it be mutually exclusive with organization-level labels? | Expected behaviour |
+| #40624 | Wrong attribution in timeline for initial labels set via Gitea Actions | Expected behaviour |
+
 ## Report #16846: Changing labels/milestones during editing issue resets text
 
 Verdict: Duplicate of #8342

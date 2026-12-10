@@ -54,8 +54,8 @@ class DbTest(unittest.TestCase):
         self.assertEqual(len(db.search_evidence(self.conn, ["new"], RELEASE, None, 5)), 1)
 
     def test_procedure_saved_twice_counts_a_use(self) -> None:
-        first = db.save_procedure(self.conn, "intent", "procedures/a.py", RELEASE)
-        self.assertEqual(db.save_procedure(self.conn, "intent", "procedures/a.py", RELEASE), first)
+        first = db.save_procedure(self.conn, "intent", "print('step')", RELEASE)
+        self.assertEqual(db.save_procedure(self.conn, "intent", "print('step')", RELEASE), first)
         self.assertEqual(db.find_procedure(self.conn, first)["uses"], 2)
 
 

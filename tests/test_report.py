@@ -1,6 +1,10 @@
 # Tests for the readable report (cite resolution, route wording, triage sections) and the comparison tables,
 # on a small made-up notebook and made-up results. No model, no network.
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from brain import db
 from eval import compare, report
@@ -53,6 +57,34 @@ class SectionTest(unittest.TestCase):
         self.assertIn("Verdict: Duplicate of #3", text)
         self.assertIn("Reason: same symptom.", text)
         self.assertIn("\nNot checked: version 1.2.", text)
+
+    def test_a_dropped_contradiction_is_not_printed_but_a_kept_one_is(self) -> None:
+        conn, _, fact = notebook()
+        claims = [{"text": "a", "cites": [f"fact:{fact}"], "contradicts": f"fact:{fact}"},
+                  {"text": "b", "cites": [f"fact:{fact}"], "contradicts": f"fact:{fact}"}]
+        checks = [{"accepted": False, "reasons": ["r"], "notes": ["claim 2: the link to fact:1 was dropped because it does not really contradict that fact"]},
+                  {"accepted": True, "reasons": [], "notes": ["claim 1: the link to fact:1 was dropped because it does not really contradict that fact"]}]
+        run = {**self.run_of({"status": "answered", "answer": "a", "claims": claims}), "answer_checks": checks}
+        text = "\n".join(report.question_section(conn, run))
+        self.assertEqual(text.count("Disagrees with"), 1)
+        self.assertLess(text.index("2. b"), text.index("Disagrees with"))
+        del run["answer_checks"]
+        self.assertEqual("\n".join(report.question_section(conn, run)).count("Disagrees with"), 2)
+
+    def test_triage_report_starts_with_a_summary_table(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            conn, _, _ = notebook()
+            runs = Path(folder)
+            (runs / "n").mkdir()
+            for number, verdict, dup in ((2, "regression", None), (1, "duplicate", 9)):
+                run = {"number": number, "verdict": verdict, "duplicate_of": dup, "note": None, "route": [], "turns": 1, "seconds": 1,
+                       "cost_usd": 0.01, "answer": {"answer": f"{verdict}: why.", "claims": []}}
+                (runs / "n" / f"{number}.json").write_text(json.dumps(run), encoding="utf-8")
+            bugs = runs / "bugs.json"
+            bugs.write_text(json.dumps([{"number": 1, "title": "One"}, {"number": 2, "title": "Two"}]), encoding="utf-8")
+            with mock.patch.object(report.db, "connect", return_value=conn):
+                text = report.build("n", "T", True, bugs, runs)
+        self.assertTrue(text.startswith("# T\n\n| Report | Title | Verdict |\n| --- | --- | --- |\n| #1 | One | Duplicate of #9 |\n| #2 | Two | Regression |\n\n## Report #1"))
 
 
 class CompareTest(unittest.TestCase):
