@@ -26,7 +26,8 @@ Judge = Callable[[str, dict[str, Any], list[str], str], tuple[list[bool], bool]]
 
 def model_judge(question: str, answer: dict[str, Any], entries: list[str], expected: str) -> tuple[list[bool], bool]:
     message = json.dumps({"question": question, "answer": answer, "expected_answer": expected, "required_entries": entries})
-    reply = json.loads((text := run_agent.session(JUDGE_PROMPT, message, model=JUDGE_MODEL)["final_text"])[text.find("{"):text.rfind("}") + 1])
+    text = run_agent.session(JUDGE_PROMPT, message, model=JUDGE_MODEL)["final_text"]
+    reply = run_agent.json_object(text)
     if len(reply["present"]) != len(entries):
         raise ValueError("the judge returned the wrong number of verdicts")
     return [str(v).lower().startswith("y") for v in reply["present"]], str(reply["contradicts"]).lower().startswith("y")

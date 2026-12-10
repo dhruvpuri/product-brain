@@ -21,8 +21,10 @@ def grade(entry: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
 
 
 def summarize(graded: list[dict[str, Any]]) -> dict[str, Any]:
-    per_verdict = {v: {"correct": sum(g["correct"] for g in rows), "total": len(rows)}
-                   for v in sorted({g["expected"] for g in graded}) for rows in [[g for g in graded if g["expected"] == v]]}
+    per_verdict: dict[str, dict[str, int]] = {}
+    for verdict in sorted({g["expected"] for g in graded}):
+        rows = [g for g in graded if g["expected"] == verdict]
+        per_verdict[verdict] = {"correct": sum(g["correct"] for g in rows), "total": len(rows)}
     count = len(graded) or 1
     return {"per_verdict": per_verdict, "correct": sum(g["correct"] for g in graded), "total": len(graded),
             "mean_output_tokens": round(sum(g["output_tokens"] for g in graded) / count),

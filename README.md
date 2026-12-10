@@ -49,7 +49,7 @@ Setting `BRAIN_OFF` to `graph` or `live` switches that part off (`graph` turns o
 
 ## Running it yourself
 
-You need: Python 3.12, git, Node.js, the Claude command line installed and signed in (the brain uses Claude Haiku; scoring uses Claude Sonnet), [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph) on the path (`npm install -g @colbymchenry/codegraph`), and for the tracker step a GitHub token in `GITHUB_TOKEN`.
+You need: Python 3.12, git, Node.js, the Claude command line installed and signed in (the brain uses Claude Haiku; scoring uses Claude Sonnet; tested with version 2.1.332 installed as a native program, which the scripts start as `claude`), [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph) on the path (`npm install -g @colbymchenry/codegraph`), and for the tracker step a GitHub token in `GITHUB_TOKEN`.
 
 Everything below was run on Windows 11 only. The scripts are plain Python and written to be portable, but they have not been run on another system. On Linux or macOS replace `.venv\Scripts\activate` with `source .venv/bin/activate`.
 
@@ -59,7 +59,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m playwright install chromium
 
-python -m unittest discover -s tests              # 129 tests, a few seconds
+python -m unittest discover -s tests              # 133 tests, a few seconds
 
 python -m setup.gitea download v28.0.0            # the two Gitea programs, checksum verified
 python -m setup.gitea download v28.4.0

@@ -43,7 +43,7 @@ class DbTest(unittest.TestCase):
 
     def test_same_evidence_captured_twice_is_one_row(self) -> None:
         self.assertEqual(self.evidence(), self.evidence())
-        self.assertEqual(db.count_evidence(self.conn, RELEASE), {"doc": 1})
+        self.assertEqual(len(db.list_evidence(self.conn, "doc", RELEASE)), 1)
 
     def test_changed_evidence_updates_text_hash_and_search_index(self) -> None:
         evidence_id = self.evidence("old words here")

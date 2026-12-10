@@ -23,10 +23,7 @@ Session = Callable[[str, str], dict[str, Any]]
 
 def parse_reply(text: str) -> list[dict[str, Any]]:
     """The "rows" list from the model's reply (it may wrap the JSON in a code fence)."""
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise ValueError("the reply holds no JSON object")
-    rows = json.loads(text[start:end + 1])["rows"]
+    rows = run_agent.json_object(text)["rows"]
     if not isinstance(rows, list):
         raise ValueError("rows must be a list")
     return rows

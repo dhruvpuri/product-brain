@@ -29,9 +29,13 @@ class AssetNameTest(unittest.TestCase):
         with mock.patch("setup.instances.platform.machine", return_value="AMD64"):
             for platform_name, expected in (("win32", "gitea-28.0.0-windows-amd64.exe"),
                                             ("linux", "gitea-28.0.0-linux-amd64"),
-                                            ("darwin", "gitea-28.0.0-darwin-10.12-amd64")):
+                                            ("darwin", "gitea-28.0.0-darwin-amd64")):
                 with mock.patch("setup.instances.sys.platform", platform_name):
                     self.assertEqual(instances.asset_name("v28.0.0"), expected)
+
+    def test_apple_silicon_uses_the_arm64_file(self) -> None:
+        with mock.patch("setup.instances.platform.machine", return_value="arm64"), mock.patch("setup.instances.sys.platform", "darwin"):
+            self.assertEqual(instances.asset_name("v28.4.0"), "gitea-28.4.0-darwin-arm64")
 
 
 if __name__ == "__main__":

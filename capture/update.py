@@ -57,7 +57,7 @@ def judge_behaviour(conn: sqlite3.Connection, release: str, old: str, new: str, 
     try:
         result = ask(BEHAVIOUR_PROMPT.read_text(encoding="utf-8"), message)
         reply = result["final_text"]
-        verdict = BEHAVIOUR_VERDICTS[str(json.loads(reply[reply.find("{"):reply.rfind("}") + 1])["verdict"]).strip().lower()]
+        verdict = BEHAVIOUR_VERDICTS[str(run_agent.json_object(reply)["verdict"]).strip().lower()]
     except (RuntimeError, OSError, ValueError, KeyError, TypeError, AttributeError):
         return "unsure"
     for name, amount in (("calls", 1), ("tokens", result["tokens"]), ("seconds", result["seconds"])):

@@ -93,6 +93,14 @@ def session(system_prompt: str, message: str, prefixes: list[str] | None = None,
     return {**parsed, "seconds": round(time.time() - started, 1), "timed_out": False}
 
 
+def json_object(text: str) -> Any:
+    """The JSON object inside a model reply, which may have a code fence or words around it."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("the reply holds no JSON object")
+    return json.loads(text[start:end + 1])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--prompt-file", type=Path, required=True)

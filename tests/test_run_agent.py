@@ -61,6 +61,11 @@ class BuildCommandTest(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--tools") + 1], "")
         self.assertNotIn("--allowedTools", cmd)
 
+    def test_json_object_is_found_inside_a_fence_or_words(self) -> None:
+        self.assertEqual(run_agent.json_object('Here:\n```json\n{"a": {"b": 1}}\n```\nDone'), {"a": {"b": 1}})
+        with self.assertRaisesRegex(ValueError, "the reply holds no JSON object"):
+            run_agent.json_object("no braces here")
+
 
 if __name__ == "__main__":
     unittest.main()

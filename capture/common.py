@@ -2,6 +2,7 @@
 # Reads: the release on the command line. Writes: whatever the capture function stores, then commits it.
 import sqlite3
 import sys
+from pathlib import Path
 from typing import Callable
 
 from brain import db, vocab
@@ -9,7 +10,7 @@ from brain import db, vocab
 
 def run_cli(capture: Callable[[sqlite3.Connection, str], int], noun: str = "evidence rows") -> None:
     if len(sys.argv) != 2 or sys.argv[1] not in vocab.RELEASES:
-        raise SystemExit(f"usage: python -m {sys.argv[0]} <release>   (one of {', '.join(vocab.RELEASES)})")
+        raise SystemExit(f"usage: python -m capture.{Path(sys.argv[0]).stem} <release>   (one of {', '.join(vocab.RELEASES)})")
     conn = db.connect()
     written = capture(conn, sys.argv[1])
     conn.commit()

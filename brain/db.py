@@ -85,11 +85,6 @@ def list_evidence(conn: sqlite3.Connection, source: str, release: str) -> list[d
     return [dict(r) for r in conn.execute("SELECT * FROM evidence WHERE source = ? AND release = ? ORDER BY id", (source, release))]
 
 
-def count_evidence(conn: sqlite3.Connection, release: str) -> dict[str, int]:
-    rows = conn.execute("SELECT source, COUNT(*) AS n FROM evidence WHERE release = ? GROUP BY source ORDER BY source", (release,))
-    return {r["source"]: r["n"] for r in rows}
-
-
 def search_evidence(conn: sqlite3.Connection, words: list[str], release: str, source: str | None, limit: int) -> list[dict[str, Any]]:
     """Full-text search of one release's evidence; any of the words may match, best matches first."""
     expression = " OR ".join('"' + word.replace('"', '""') + '"' for word in words)
@@ -117,7 +112,11 @@ def add_fact(conn: sqlite3.Connection, subject_id: int, predicate: str, quote: s
     added to the source's confidence when other sources agree."""
     if predicate not in vocab.PREDICATES:
         raise ValueError(f"unknown predicate {predicate!r}; use one of {sorted(vocab.PREDICATES)}")
-    if (predicate == "says") != (value is not None) or (predicate != "says") != (object_id is not None):
+    if predicate == "says":
+        shape_ok = value is not None and object_id is None
+    else:
+        shape_ok = object_id is not None and value is None
+    if not shape_ok:
         raise ValueError("'says' facts need a value and no object; every other predicate needs an object and no value")
     evidence = get_evidence(conn, evidence_id)
     if evidence is None:

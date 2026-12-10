@@ -40,10 +40,7 @@ def build_message(conn: sqlite3.Connection, payload: dict[str, Any], resolved: l
 
 def parse_reply(text: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
     """One entry per claim, in order, each with a verdict (and "contradicts" where asked); ValueError otherwise."""
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise ValueError("the reply holds no JSON object")
-    entries = {e["number"]: e for e in json.loads(text[start:end + 1])["claims"]}
+    entries = {e["number"]: e for e in run_agent.json_object(text)["claims"]}
     parsed = []
     for number, claim in enumerate(payload["claims"], start=1):
         entry = entries[number]

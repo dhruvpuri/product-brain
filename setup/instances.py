@@ -55,7 +55,7 @@ def asset_name(release: str) -> str:
     if sys.platform == "win32":
         return f"gitea-{version}-windows-{arch}.exe"
     if sys.platform == "darwin":
-        return f"gitea-{version}-darwin-10.12-{arch}"
+        return f"gitea-{version}-darwin-{arch}"
     return f"gitea-{version}-linux-{arch}"
 
 

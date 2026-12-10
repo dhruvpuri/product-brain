@@ -36,6 +36,8 @@ BUG_SEARCH = f"repo:{REPO} is:issue label:type/bug label in:title,body"
 
 
 def github(path: str) -> Any:
+    if "GITHUB_TOKEN" not in os.environ:
+        raise SystemExit("the tracker step needs a GitHub token in GITHUB_TOKEN")
     request = urllib.request.Request(API + path, headers={
         "Authorization": f"token {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json", "User-Agent": "brain-capture"})
     with urllib.request.urlopen(request) as response:
@@ -51,7 +53,8 @@ def search_all(query: str, first: dict[str, Any] | None = None) -> list[dict[str
     """Every result of a search, up to the API's cap. `first` is page 1 when the caller already fetched it."""
     reply = first or search_page(query, 1)
     found = list(reply["items"])
-    for page in range(2, min(reply["total_count"], SEARCH_CAP) // SEARCH_PAGE + 2):
+    pages = (min(reply["total_count"], SEARCH_CAP) + SEARCH_PAGE - 1) // SEARCH_PAGE
+    for page in range(2, pages + 1):
         found += search_page(query, page)["items"]
     return found
 

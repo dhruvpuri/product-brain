@@ -49,7 +49,9 @@ def link_tests(conn: sqlite3.Connection, release: str, only: set[int] | None = N
         for call in dict.fromkeys(CALL.findall(row["text"])):
             if len(functions.get(call, [])) == 1:
                 call_site = re.compile(rf"\b{call}\(")
-                line = next(l.strip() for l in row["text"].splitlines() if not l.startswith("func ") and call_site.search(l))
+                line = next((l.strip() for l in row["text"].splitlines() if not l.startswith("func ") and call_site.search(l)), None)
+                if line is None:
+                    continue
                 db.add_fact(conn, db.get_or_create_node(conn, "code", functions[call][0]), "tested_by", line, row["id"], object_id=test)
                 count += 1
     return count

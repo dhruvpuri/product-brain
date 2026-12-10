@@ -84,6 +84,12 @@ class IssueHelperTest(unittest.TestCase):
                 self.assertEqual(issues.capture(conn, "v28.0.0"), 2)
         self.assertEqual(sorted(r["locator"] for r in db.list_evidence(conn, "issue", "v28.0.0")), ["#13", "#14"])
 
+    def test_search_asks_for_exactly_the_pages_that_exist(self) -> None:
+        for total, last_page in ((342, 4), (300, 3), (1500, 10)):
+            with mock.patch.object(issues, "search_page", return_value={"items": [], "total_count": total}) as fetch:
+                issues.search_all("q")
+            self.assertEqual([c.args[1] for c in fetch.call_args_list], list(range(1, last_page + 1)))
+
     def test_item_text_is_trimmed(self) -> None:
         item = {"number": 5, "title": "t", "state": "open", "labels": [{"name": "a"}], "body": "x" * 9000}
         text = issues.format_item(item, False, [])
@@ -104,6 +110,14 @@ class LinksTest(unittest.TestCase):
                          ("GET /repos/{owner}/{repo}/labels", "routers/api/v1/repo/label.go:ListLabels"))
         self.assertEqual((facts["tested_by"]["subject"], facts["tested_by"]["object"], facts["tested_by"]["quote"]),
                          ("models/issues/label.go:GetLabelByID", "models/issues/label_test.go:TestGetLabel", "l := GetLabelByID(1)"))
+
+    def test_a_test_whose_only_call_is_on_its_func_line_is_skipped(self) -> None:
+        conn = db.connect(":memory:")
+        r = "v28.0.0"
+        db.add_evidence(conn, "code", "models/issues/label.go:1-2", r, "func Keep(x int) {\n}")
+        db.add_evidence(conn, "test", "models/issues/label_test.go:1-1", r, "func TestX(t *testing.T) { Keep(1) }")
+        self.assertEqual(links.capture(conn, r), 0)
+        self.assertEqual(db.all_facts(conn), [])
 
     def test_tested_by_quote_is_the_call_not_the_test_declaration(self) -> None:
         conn = db.connect(":memory:")
