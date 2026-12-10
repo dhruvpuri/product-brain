@@ -30,6 +30,36 @@ What did not work as well as I wanted: the triager, six questions that fail in e
 
 There is one store, the notebook, and every role reads and writes it through six commands. No role talks to another role. An agent's whole view of the product is what the six commands return, so I can say exactly what each one saw.
 
+How the parts connect:
+
+```mermaid
+flowchart TD
+    S["Five sources at one release<br/>documentation, screens, code, tests, tracker"]
+    C["Capture and linker<br/>code"]
+    W["Statement writer<br/>model, no tools"]
+    U["Updater<br/>settles every fact at a new release"]
+    subgraph N["Notebook: one SQLite file"]
+        E["Evidence<br/>each piece stored as captured, with a hash"]
+        F["Facts<br/>each quotes its evidence and carries its releases"]
+        P["Procedures<br/>saved live checks"]
+    end
+    K["Six commands<br/>facts, search, context, try, answer, correct"]
+    A["Answering agent"]
+    T["Test author"]
+    R["Triager"]
+    H["A person"]
+    G["Running Gitea"]
+    S --> C --> E
+    E --> W --> F
+    U --> F
+    A --> K
+    T --> K
+    R --> K
+    H -- "correct" --> K
+    K --> N
+    K -- "try" --> G
+```
+
 | Command | What it does |
 |---|---|
 | `facts <words> [--as-of R]` | Facts that match, plus facts one link away, for the current release or an earlier one |
@@ -168,6 +198,23 @@ The agent decides it has enough, and the notebook checks the minimum:
 - A number or a limit needs a source that states it.
 - Each claim must be supported by the text of its cites, as judged by the check described at the end of section 8.
 
+The path of one submitted answer (if the model check cannot be run, the answer is accepted and the gap is recorded):
+
+```mermaid
+flowchart TD
+    A["The agent submits an answer<br/>claims, each with cites"]
+    B{"Code: is the form right, and does<br/>every cite point at something real?"}
+    C{"Model, no tools: does the cited<br/>text support each claim?"}
+    X["Rejected<br/>the reasons go back to the agent"]
+    D["Accepted<br/>its findings are stored as facts"]
+    A --> B
+    B -- "no" --> X
+    B -- "yes" --> C
+    C -- "not supported" --> X
+    C -- "supported or partly supported" --> D
+    X -- "the agent tries again" --> A
+```
+
 ### When it stops
 
 When the notebook accepts the answer, or at a ten-minute limit per question. There is no cap on turns; the longest answer in the first R2 run took 23.
@@ -216,7 +263,31 @@ The agent still proposes wrong links (dropped in 14, 11 and 13 answers of the th
 
 ## 11. Change
 
-Moving to R2 runs the same capture again at the new release and then settles every fact that was current. Nothing is overwritten: R2 evidence is stored beside R1 evidence.
+Moving to R2 runs the same capture again at the new release and then settles every fact that was current. Nothing is overwritten: R2 evidence is stored beside R1 evidence. The diagram shows what happens to one fact; the steps below give the detail.
+
+```mermaid
+flowchart TD
+    F["A fact that was current at R1"]
+    O{"Where did it come from?"}
+    H{"Is its evidence<br/>the same at R2?"}
+    K{"Is it code that calls<br/>a changed function?"}
+    RP{"Replay its saved script at R2:<br/>is the behaviour the same?"}
+    CARRY["Carried<br/>current at R2"]
+    RETIRE["Retired<br/>still answers as of R1"]
+    HOLD["Held<br/>out of the current view"]
+    F --> O
+    O -- "built from a source" --> H
+    O -- "learned from a live check" --> RP
+    O -- "a person's correction" --> CARRY
+    O -- "a note that nothing was found" --> HOLD
+    H -- "changed or gone" --> RETIRE
+    H -- "yes" --> K
+    K -- "no" --> CARRY
+    K -- "yes" --> HOLD
+    RP -- "same" --> CARRY
+    RP -- "different" --> RETIRE
+    RP -- "unclear, or the replay failed" --> HOLD
+```
 
 1. Pair each R1 row with its R2 counterpart: by function name for code and tests (line numbers shift), by locator for everything else. Unchanged means the same hash.
 2. Settle each fact that was current:
